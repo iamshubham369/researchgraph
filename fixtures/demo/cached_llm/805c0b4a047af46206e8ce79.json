@@ -1,0 +1,38 @@
+{
+  "prompt_hash": "805c0b4a047af46206e8ce79",
+  "schema": "ExtractionBatch",
+  "model": "gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "Knowledge Distillation improves macro F1 by 2.4%",
+        "type": "finding",
+        "aliases": [],
+        "description": "Compact DSC student achieves 91.5% accuracy on AppleLeafSubset (+2.4% macro F1).",
+        "evidence": [
+          {
+            "chunk_id": "p3_c0",
+            "page": 3,
+            "quote": "achieves 91.5% accuracy and outperforms an un-distilled baseline by 2.4% macro F1."
+          }
+        ],
+        "confidence": 0.94
+      },
+      {
+        "name": "Performance drops under uncontrolled field lighting and complex soil backgrounds",
+        "type": "limitation",
+        "aliases": [],
+        "description": "Laboratory leaf datasets lack natural occlusion, reducing real-field accuracy.",
+        "evidence": [
+          {
+            "chunk_id": "p3_c0",
+            "page": 3,
+            "quote": "performance drops under uncontrolled field lighting and complex soil backgrounds because laboratory datasets lack natural occlusion."
+          }
+        ],
+        "confidence": 0.95
+      }
+    ],
+    "relations": []
+  }
+}

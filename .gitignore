@@ -1,0 +1,31 @@
+# Secrets & environment
+.env
+.env.local
+.env.*.local
+
+# Python / uv / pytest
+.venv/
+apps/api/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Node / Next.js / Playwright
+apps/web/node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/tsconfig.tsbuildinfo
+
+# Local runtime DBs, vector stores, exports & experiment runs
+data/
+experiments/runs/
+*.db
+*.db-wal
+*.db-shm
+
+# OS / Editor
+.DS_Store
+Thumbs.db

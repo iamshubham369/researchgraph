@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sage-pale: #E8EEE5;
+  --ivory: #F7F5ED;
+  --forest-muted: #526B58;
+  --sage-support: #D7DFD2;
+  --sage-tint: #EFF3EC;
+  --forest-deep: #29372E;
+  --clay: #A65D4E;
+  --ochre: #B58940;
+}
+
+@layer base {
+  * {
+    border-color: var(--sage-support);
+  }
+
+  html,
+  body {
+    background-color: var(--ivory);
+    color: var(--forest-deep);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-serif), Georgia, serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono), monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--forest-muted);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

@@ -1,0 +1,147 @@
+{
+  "paper_file": "crop_disease_lightweight_cnn.pdf",
+  "expected_nodes": [
+    {
+      "type": "concept",
+      "canonical_name": "crop disease detection",
+      "aliases": [
+        "Crop Disease Detection"
+      ]
+    },
+    {
+      "type": "concept",
+      "canonical_name": "edge inference",
+      "aliases": [
+        "Edge Inference"
+      ]
+    },
+    {
+      "type": "method",
+      "canonical_name": "mobilenetv2",
+      "aliases": [
+        "MobileNetV2"
+      ]
+    },
+    {
+      "type": "method",
+      "canonical_name": "depthwise separable convolution",
+      "aliases": [
+        "Depthwise Separable Convolution",
+        "DSC"
+      ]
+    },
+    {
+      "type": "method",
+      "canonical_name": "knowledge distillation",
+      "aliases": [
+        "Knowledge Distillation",
+        "KD"
+      ]
+    },
+    {
+      "type": "dataset",
+      "canonical_name": "plantvillage",
+      "aliases": [
+        "PlantVillage",
+        "PlantVillage dataset"
+      ]
+    },
+    {
+      "type": "dataset",
+      "canonical_name": "appleleafsubset",
+      "aliases": [
+        "AppleLeafSubset"
+      ]
+    },
+    {
+      "type": "code",
+      "canonical_name": "cropleaf lite repository",
+      "aliases": [
+        "CropLeaf-Lite Repository"
+      ]
+    },
+    {
+      "type": "finding",
+      "canonical_name": "mobilenetv2 achieves 94 2 accuracy with 1 8m parameters",
+      "aliases": [
+        "MobileNetV2 achieves 94.2% accuracy with 1.8M parameters"
+      ]
+    },
+    {
+      "type": "finding",
+      "canonical_name": "knowledge distillation improves macro f1 by 2 4",
+      "aliases": [
+        "Knowledge Distillation improves macro F1 by 2.4%"
+      ]
+    },
+    {
+      "type": "limitation",
+      "canonical_name": "performance drops under uncontrolled field lighting and complex soil backgrounds",
+      "aliases": [
+        "Performance drops under uncontrolled field lighting and complex soil backgrounds"
+      ]
+    }
+  ],
+  "expected_edges": [
+    {
+      "source_type": "paper",
+      "relation": "discusses",
+      "target_name": "mobilenetv2"
+    },
+    {
+      "source_type": "paper",
+      "relation": "discusses",
+      "target_name": "depthwise separable convolution"
+    },
+    {
+      "source_type": "paper",
+      "relation": "discusses",
+      "target_name": "knowledge distillation"
+    },
+    {
+      "source_type": "paper",
+      "relation": "uses",
+      "target_name": "plantvillage"
+    },
+    {
+      "source_type": "paper",
+      "relation": "uses",
+      "target_name": "appleleafsubset"
+    },
+    {
+      "source_type": "method",
+      "relation": "evaluated_on",
+      "target_name": "plantvillage"
+    },
+    {
+      "source_type": "code",
+      "relation": "implements",
+      "target_name": "mobilenetv2"
+    },
+    {
+      "source_type": "paper",
+      "relation": "has_limitation",
+      "target_name": "performance drops under uncontrolled field lighting and complex soil backgrounds"
+    }
+  ],
+  "duplicate_pairs": [
+    {
+      "a": "Depthwise Separable Convolution",
+      "b": "DSC",
+      "type": "method",
+      "should_merge": true
+    },
+    {
+      "a": "Knowledge Distillation",
+      "b": "KD",
+      "type": "method",
+      "should_merge": true
+    },
+    {
+      "a": "CNN",
+      "b": "Convolutional Neural Network",
+      "type": "concept",
+      "should_merge": true
+    }
+  ]
+}

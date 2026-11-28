@@ -1,0 +1,150 @@
+{
+  "prompt_hash": "1a6d25beacd141ba13de6004",
+  "schema": "ExtractionBatch",
+  "model": "gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "Crop Disease Detection",
+        "type": "concept",
+        "aliases": [
+          "foliar pathogen diagnosis"
+        ],
+        "description": "Automated identification of plant leaf diseases using computer vision.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "Rapid Crop Disease Detection is critical for smallholder agriculture."
+          }
+        ],
+        "confidence": 0.95
+      },
+      {
+        "name": "Edge Inference",
+        "type": "concept",
+        "aliases": [
+          "on-device inference"
+        ],
+        "description": "Running neural network predictions locally on CPU-only edge hardware.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "Existing cloud-only pipelines fail in rural connectivity zones, motivating Edge Inference."
+          }
+        ],
+        "confidence": 0.92
+      },
+      {
+        "name": "MobileNetV2",
+        "type": "method",
+        "aliases": [
+          "MobileNet-V2"
+        ],
+        "description": "Lightweight convolutional architecture using inverted residuals and depthwise convolutions.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "MobileNetV2 achieves 94.2% classification accuracy with 1.8M parameters"
+          }
+        ],
+        "confidence": 0.96
+      },
+      {
+        "name": "Depthwise Separable Convolution",
+        "type": "method",
+        "aliases": [
+          "DSC"
+        ],
+        "description": "Factorized convolution reducing parameters and FLOPs for mobile vision.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "we evaluate MobileNetV2 and Depthwise Separable Convolution paired with Knowledge Distillation"
+          }
+        ],
+        "confidence": 0.94
+      },
+      {
+        "name": "Knowledge Distillation",
+        "type": "method",
+        "aliases": [
+          "KD"
+        ],
+        "description": "Training a compact student CNN from a larger ResNet-50 teacher's soft logits.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "Knowledge Distillation improves macro F1 by 2.4% on compact student CNN models."
+          }
+        ],
+        "confidence": 0.94
+      },
+      {
+        "name": "PlantVillage",
+        "type": "dataset",
+        "aliases": [
+          "PlantVillage dataset"
+        ],
+        "description": "Public benchmark dataset of 54,306 crop leaf images across 38 disease classes.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "on the PlantVillage dataset and an AppleLeafSubset benchmark."
+          }
+        ],
+        "confidence": 0.96
+      },
+      {
+        "name": "AppleLeafSubset",
+        "type": "dataset",
+        "aliases": [],
+        "description": "Compact 400-image crop leaf benchmark designed for fast CPU reproduction.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "on the PlantVillage dataset and an AppleLeafSubset benchmark."
+          }
+        ],
+        "confidence": 0.93
+      },
+      {
+        "name": "MobileNetV2 achieves 94.2% accuracy with 1.8M parameters",
+        "type": "finding",
+        "aliases": [],
+        "description": "MobileNetV2 reaches 94.2% accuracy on PlantVillage with only 1.8M parameters.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "MobileNetV2 achieves 94.2% classification accuracy with 1.8M parameters"
+          }
+        ],
+        "confidence": 0.95
+      }
+    ],
+    "relations": [
+      {
+        "source_name": "MobileNetV2",
+        "source_type": "method",
+        "relation": "evaluated_on",
+        "target_name": "PlantVillage",
+        "target_type": "dataset",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "we evaluate MobileNetV2 and Depthwise Separable Convolution paired with Knowledge Distillation on the PlantVillage dataset"
+          }
+        ],
+        "confidence": 0.91
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "prompt_hash": "ba233bde1aa1c47c56f68881",
+  "schema": "ExtractionBatch",
+  "model": "gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "CropLeaf-Lite Repository",
+        "type": "code",
+        "aliases": [
+          "CropLeaf-Lite"
+        ],
+        "description": "Reference training and evaluation scripts for lightweight crop disease CNNs.",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "Reference training scripts are published in the CropLeaf-Lite Repository."
+          }
+        ],
+        "confidence": 0.93
+      },
+      {
+        "name": "MobileNetV2",
+        "type": "method",
+        "aliases": [],
+        "description": "Implemented with Depthwise Separable Convolution blocks reducing FLOPs by 78%.",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "We implement MobileNetV2 using Depthwise Separable Convolution blocks with inverted residuals"
+          }
+        ],
+        "confidence": 0.94
+      }
+    ],
+    "relations": [
+      {
+        "source_name": "CropLeaf-Lite Repository",
+        "source_type": "code",
+        "relation": "implements",
+        "target_name": "MobileNetV2",
+        "target_type": "method",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "Reference training scripts are published in the CropLeaf-Lite Repository."
+          }
+        ],
+        "confidence": 0.89
+      }
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "prompt_hash": "f0bf5dfc4a575dc6850dedcc",
+  "schema": "ExtractionBatch",
+  "model": "gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "EfficientNet-Lite0",
+        "type": "method",
+        "aliases": [
+          "EfficientNet Lite0"
+        ],
+        "description": "Lightweight compound-scaled CNN backbone for edge vision.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "We study EfficientNet-Lite0 with Transfer Learning for Crop Disease Detection"
+          }
+        ],
+        "confidence": 0.95
+      },
+      {
+        "name": "Transfer Learning",
+        "type": "method",
+        "aliases": [
+          "ImageNet fine-tuning"
+        ],
+        "description": "Fine-tuning ImageNet-pretrained backbones for foliar disease recognition.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "We study EfficientNet-Lite0 with Transfer Learning for Crop Disease Detection"
+          }
+        ],
+        "confidence": 0.94
+      },
+      {
+        "name": "PlantVillage",
+        "type": "dataset",
+        "aliases": [],
+        "description": "Public leaf disease dataset used for laboratory evaluation.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "Evaluated on PlantVillage and FieldLeaf-2024, EfficientNet-Lite0 achieves 92.8% accuracy"
+          }
+        ],
+        "confidence": 0.95
+      },
+      {
+        "name": "FieldLeaf-2024",
+        "type": "dataset",
+        "aliases": [],
+        "description": "In-field crop disease image benchmark with natural backgrounds.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "Evaluated on PlantVillage and FieldLeaf-2024, EfficientNet-Lite0 achieves 92.8% accuracy"
+          }
+        ],
+        "confidence": 0.92
+      },
+      {
+        "name": "EfficientNet-Lite0 reaches 92.8% accuracy in field trials",
+        "type": "finding",
+        "aliases": [],
+        "description": "EfficientNet-Lite0 attains 92.8% accuracy with 3.4M parameters.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "EfficientNet-Lite0 achieves 92.8% accuracy in field trials with 3.4M parameters."
+          }
+        ],
+        "confidence": 0.94
+      },
+      {
+        "name": "High memory footprint during fine-tuning on CPU",
+        "type": "limitation",
+        "aliases": [],
+        "description": "Fine-tuning EfficientNet-Lite0 requires high CPU memory and slower batch latency than MobileNetV2.",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "fine-tuning EfficientNet-Lite0 incurs a high memory footprint on CPU-constrained devices"
+          }
+        ],
+        "confidence": 0.93
+      }
+    ],
+    "relations": [
+      {
+        "source_name": "EfficientNet-Lite0",
+        "source_type": "method",
+        "relation": "evaluated_on",
+        "target_name": "PlantVillage",
+        "target_type": "dataset",
+        "evidence": [
+          {
+            "chunk_id": "p1_c0",
+            "page": 1,
+            "quote": "Evaluated on PlantVillage and FieldLeaf-2024, EfficientNet-Lite0 achieves 92.8% accuracy"
+          }
+        ],
+        "confidence": 0.9
+      }
+    ]
+  }
+}
