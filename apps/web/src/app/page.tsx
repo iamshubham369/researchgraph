@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -98,11 +98,54 @@ const QUICK_PROMPTS = [
   "Reproduce PlantVillage MobileNetV2 baseline",
 ];
 
+const TYPING_PHRASES = [
+  "living graphs,",
+  "verified claims,",
+  "reproducible science,",
+];
+
 export default function LandingPage() {
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [promptValue, setPromptValue] = useState(QUICK_PROMPTS[0]);
   const [selectedNode, setSelectedNode] = useState<SpatialNode>(SPATIAL_NODES[2]);
+
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [charCount, setCharCount] = useState(TYPING_PHRASES[0].length);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const currentPhrase = TYPING_PHRASES[phraseIdx];
+    let delay = isDeleting ? 42 : 72;
+
+    if (!isDeleting && charCount === currentPhrase.length) {
+      delay = 1900;
+    } else if (isDeleting && charCount === 0) {
+      delay = 260;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!isDeleting && charCount === currentPhrase.length) {
+        setIsDeleting(true);
+      } else if (isDeleting && charCount === 0) {
+        setIsDeleting(false);
+        setPhraseIdx((prev) => (prev + 1) % TYPING_PHRASES.length);
+      } else {
+        setCharCount((prev) => prev + (isDeleting ? -1 : 1));
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [charCount, isDeleting, phraseIdx]);
+
+  const typedHeadingText = TYPING_PHRASES[phraseIdx].slice(0, charCount);
 
   const handlePromptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,8 +231,14 @@ export default function LandingPage() {
             className="mt-6 font-serif text-5xl font-semibold leading-[1.03] tracking-[-0.03em] text-ivory sm:text-7xl"
           >
             Think in{" "}
-            <span className="bg-gradient-to-r from-sage-pale via-ivory to-[#E5C98E] bg-clip-text text-transparent">
-              living graphs,
+            <span className="inline-flex items-baseline">
+              <span className="bg-gradient-to-r from-sage-pale via-ivory to-[#E5C98E] bg-clip-text text-transparent">
+                {typedHeadingText || "\u00A0"}
+              </span>
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block h-[0.82em] w-[3px] animate-pulse rounded-full bg-[#E5C98E] align-middle"
+              />
             </span>
             <br />
             not dead PDF tabs.
