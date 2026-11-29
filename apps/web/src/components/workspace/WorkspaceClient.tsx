@@ -133,6 +133,16 @@ export function WorkspaceClient() {
         onPanelOpenChange={setWorkspacePanelOpen}
         adaptiveMode={adaptiveMode}
         onAdaptiveModeChange={handleModeChange}
+        researchQuestion={currentWs?.research_question}
+        onSaveWorkspace={
+          currentWs
+            ? async (patch) => {
+                await api.updateWorkspace(currentWs.id, patch);
+                queryClient.invalidateQueries({ queryKey: ["workspaces"] });
+                toast.success("Workspace updated");
+              }
+            : undefined
+        }
         centerContent={
           currentWs ? (
             <ChatPanel

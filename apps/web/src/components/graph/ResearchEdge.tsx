@@ -4,7 +4,7 @@ import React from "react";
 import {
   BaseEdge,
   EdgeLabelRenderer,
-  getBezierPath,
+  getSmoothStepPath,
   type EdgeProps,
 } from "@xyflow/react";
 import { Check } from "lucide-react";
@@ -28,13 +28,15 @@ export function ResearchEdge({
   selected,
 }: EdgeProps) {
   const { edge, dimmed } = (data || {}) as ResearchFlowEdgeData;
-  const [edgePath, labelX, labelY] = getBezierPath({
+  const [edgePath, labelX, labelY] = getSmoothStepPath({
     sourceX,
     sourceY,
     sourcePosition,
     targetX,
     targetY,
     targetPosition,
+    borderRadius: 12,
+    offset: 20,
   });
 
   const status = edge?.status ?? "suggested";
@@ -60,20 +62,21 @@ export function ResearchEdge({
             position: "absolute",
             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
             pointerEvents: "all",
+            zIndex: 10,
           }}
           className={cn(
-            "nodrag nopan inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-opacity",
+            "nodrag nopan inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium shadow-none transition-opacity",
             isVerified
               ? "border-forest-muted bg-forest-muted text-ivory"
               : isRejected
-              ? "border-clay/50 bg-ivory text-clay"
+              ? "border-clay/60 bg-ivory text-clay"
               : isDashed
-              ? "border-dashed border-sage-support bg-ivory/95 text-forest-muted"
-              : "border-sage-support bg-sage-pale text-forest-deep",
+              ? "border-dashed border-sage-support bg-ivory text-forest-deep"
+              : "border-sage-support bg-ivory text-forest-deep",
             dimmed && "opacity-20"
           )}
         >
-          {isVerified && <Check className="h-2.5 w-2.5" />}
+          {isVerified && <Check className="h-2.5 w-2.5 shrink-0" />}
           <span>{edge?.type}</span>
         </div>
       </EdgeLabelRenderer>

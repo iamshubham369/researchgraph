@@ -17,6 +17,10 @@ const config: Config = {
         },
         clay: "var(--clay)",
         ochre: "var(--ochre)",
+        landing: {
+          clay: "var(--landing-clay)",
+          ochre: "var(--landing-ochre)",
+        },
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],
@@ -29,6 +33,7 @@ const config: Config = {
       },
       boxShadow: {
         float: "0 8px 24px -6px rgba(41, 55, 46, 0.12), 0 2px 6px -1px rgba(41, 55, 46, 0.06)",
+        hero: "0 1px 2px rgba(41, 55, 46, 0.06), 0 8px 24px rgba(41, 55, 46, 0.06)",
       },
     },
   },

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("full P0 journey, 1024px layout, keyboard command palette, and export UI", async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/");
+  await page.goto("/workspace");
 
   // Create fresh workspace
   await page.getByRole("button", { name: /New workspace/i }).click();

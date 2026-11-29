@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("adds demo paper and sees extracted nodes appear in Graph UI", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/workspace");
 
   // Create a clean workspace so test is isolated
   await page.getByRole("button", { name: /New workspace/i }).click();

@@ -23,6 +23,12 @@ function Ensure-Env {
     }
 }
 
+function Stop-ProcTree($proc) {
+    if ($proc -and -not $proc.HasExited) {
+        & taskkill /T /F /PID $proc.Id 2>$null | Out-Null
+    }
+}
+
 switch ($Task) {
     "install" {
         if (-not (Test-Path $VenvPython)) {
@@ -33,54 +39,59 @@ switch ($Task) {
         & $UvExe sync
         Pop-Location
         Push-Location (Join-Path $Root "apps\web")
-        pnpm install
+        & pnpm.cmd install
         Pop-Location
     }
     "api" {
         Ensure-Env
         Push-Location (Join-Path $Root "apps\api")
-        & $UvExe run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+        & $ApiVenvPython -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
         Pop-Location
     }
     "web" {
         Ensure-Env
         Push-Location (Join-Path $Root "apps\web")
-        pnpm dev --port 3000
+        & pnpm.cmd dev --port 3000
         Pop-Location
     }
     "dev" {
         Ensure-Env
-        $apiProc = Start-Process -FilePath $UvExe -ArgumentList "run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory (Join-Path $Root "apps\api") -PassThru -NoNewWindow
+        $apiProc = Start-Process -FilePath $ApiVenvPython -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory (Join-Path $Root "apps\api") -PassThru -NoNewWindow
         try {
             Push-Location (Join-Path $Root "apps\web")
-            pnpm dev --port 3000
+            & pnpm.cmd dev --port 3000
             Pop-Location
         } finally {
-            if ($apiProc -and -not $apiProc.HasExited) {
-                Stop-Process -Id $apiProc.Id -Force
-            }
+            Stop-ProcTree $apiProc
         }
     }
     "prod" {
         Ensure-Env
-        $apiProc = Start-Process -FilePath $UvExe -ArgumentList "run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory (Join-Path $Root "apps\api") -PassThru -NoNewWindow
+        $buildId = Join-Path $Root "apps\web\.next\BUILD_ID"
+        if (-not (Test-Path $buildId)) {
+            Push-Location (Join-Path $Root "apps\web")
+            & pnpm.cmd build
+            if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+            Pop-Location
+        }
+        $apiProc = Start-Process -FilePath $ApiVenvPython -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory (Join-Path $Root "apps\api") -PassThru -NoNewWindow
         try {
             Push-Location (Join-Path $Root "apps\web")
-            pnpm start --port 3000
+            & pnpm.cmd start --port 3000
             Pop-Location
         } finally {
-            if ($apiProc -and -not $apiProc.HasExited) {
-                Stop-Process -Id $apiProc.Id -Force
-            }
+            Stop-ProcTree $apiProc
         }
     }
     "test" {
         Ensure-Env
         Push-Location (Join-Path $Root "apps\api")
         & $UvExe run pytest -q
+        if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
         Pop-Location
         Push-Location (Join-Path $Root "apps\web")
-        pnpm test
+        & pnpm.cmd test
+        if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
         Pop-Location
     }
     "demo" {
@@ -91,4 +102,3 @@ switch ($Task) {
         Pop-Location
     }
 }
-

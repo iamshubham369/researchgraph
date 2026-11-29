@@ -1,23 +1,28 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as Popover from "@radix-ui/react-popover";
 import {
   Background,
+  ConnectionMode,
   Controls,
   MiniMap,
   ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
+  useStore,
   type Connection,
   type Edge,
   type Node,
   type NodeTypes,
   type EdgeTypes,
-  Panel,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
   Eye,
+  Filter,
   Focus,
   GitMerge,
   Grid,
@@ -33,9 +38,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
-import type { EdgeStatus, GraphEdge, GraphNode } from "@/lib/types";
+import type { EdgeStatus, GraphEdge, GraphNode, NodeType } from "@/lib/types";
 import { useWorkspaceStore } from "@/store/workspaceStore";
-import { computeForceLayout, computeLayeredLayout } from "./layout";
+import { computeForceLayout, computeLayeredLayout, type NodeDimension } from "./layout";
 import { ResearchEdge, type ResearchFlowEdgeData } from "./ResearchEdge";
 import { ResearchNode, type ResearchFlowNodeData } from "./ResearchNode";
 import { TiptapNoteEditor } from "../notes/TiptapNoteEditor";
@@ -62,6 +67,94 @@ const ALL_NODE_TYPES = [
   "limitation",
   "note",
 ];
+
+const MINIMAP_TOKEN: Record<NodeType, { fill: string; stroke: string }> = {
+  paper: { fill: "#F7F5ED", stroke: "#526B58" },
+  website: { fill: "#F7F5ED", stroke: "#526B58" },
+  dataset: { fill: "#E8EEE5", stroke: "#526B58" },
+  code: { fill: "#EFF3EC", stroke: "#526B58" },
+  concept: { fill: "#E8EEE5", stroke: "#526B58" },
+  method: { fill: "#EFF3EC", stroke: "#526B58" },
+  question: { fill: "#F7F5ED", stroke: "#29372E" },
+  experiment: { fill: "#E8EEE5", stroke: "#29372E" },
+  result: { fill: "#F7F5ED", stroke: "#526B58" },
+  finding: { fill: "#E8EEE5", stroke: "#526B58" },
+  limitation: { fill: "#F7F5ED", stroke: "#B58940" },
+  note: { fill: "#F7F5ED", stroke: "#526B58" },
+};
+
+function GraphLayoutController({
+  visibleNodes,
+  visibleEdges,
+  layoutMode,
+  onLayoutComputed,
+}: {
+  visibleNodes: GraphNode[];
+  visibleEdges: GraphEdge[];
+  layoutMode: "force" | "layered";
+  onLayoutComputed: (
+    next: Record<string, { x: number; y: number }>,
+    dims: Record<string, NodeDimension>
+  ) => void;
+}) {
+  const { getInternalNode, fitView } = useReactFlow();
+  const measuredSignature = useStore((s) =>
+    Array.from(s.nodeLookup.values())
+      .map(
+        (n) =>
+          `${n.id}:${Math.round(n.measured?.width ?? 0)}x${Math.round(n.measured?.height ?? 0)}`
+      )
+      .join("|")
+  );
+  const lastLayoutKeyRef = useRef<string>("");
+
+  const layoutKey = useMemo(
+    () => `${layoutMode}::${visibleNodes.map((n) => n.id).join(",")}::${visibleEdges.length}`,
+    [layoutMode, visibleNodes, visibleEdges.length]
+  );
+
+  useEffect(() => {
+    if (visibleNodes.length === 0) return;
+    if (lastLayoutKeyRef.current === layoutKey) return;
+
+    let cancelled = false;
+    const dims: Record<string, NodeDimension> = {};
+    let allMeasured = true;
+    for (const vn of visibleNodes) {
+      const rn = getInternalNode(vn.id);
+      if (rn?.measured?.width && rn?.measured?.height) {
+        dims[vn.id] = { width: rn.measured.width, height: rn.measured.height };
+      } else {
+        allMeasured = false;
+        break;
+      }
+    }
+    if (!allMeasured) return;
+
+    const run = async () => {
+      const next =
+        layoutMode === "layered"
+          ? await computeLayeredLayout(visibleNodes, visibleEdges, dims)
+          : computeForceLayout(visibleNodes, visibleEdges, dims);
+      if (cancelled) return;
+      lastLayoutKeyRef.current = layoutKey;
+      onLayoutComputed(next, dims);
+      const reducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        fitView({ padding: 0.15, duration: reducedMotion ? 0 : 250 });
+      });
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [measuredSignature, layoutKey, layoutMode, visibleNodes, visibleEdges, getInternalNode, fitView, onLayoutComputed]);
+
+  return null;
+}
 
 export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
   const queryClient = useQueryClient();
@@ -146,27 +239,15 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
     [rawEdges, visibleNodeIds]
   );
 
-  // Recompute layout when node set or layoutMode changes (respecting pinned coordinates)
-  useEffect(() => {
-    let cancelled = false;
-    if (visibleNodes.length === 0) {
-      setPositions({});
-      return;
-    }
-    const run = async () => {
-      const next =
-        layoutMode === "layered"
-          ? await computeLayeredLayout(visibleNodes, visibleEdges)
-          : computeForceLayout(visibleNodes, visibleEdges);
-      if (!cancelled) {
-        setPositions(next);
-      }
-    };
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [visibleNodes, visibleEdges, layoutMode]);
+  const [measuredDims, setMeasuredDims] = useState<Record<string, NodeDimension>>({});
+
+  const handleLayoutComputed = useCallback(
+    (next: Record<string, { x: number; y: number }>, dims: Record<string, NodeDimension>) => {
+      setPositions(next);
+      setMeasuredDims(dims);
+    },
+    []
+  );
 
   const invalidateGraph = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ["graph", workspaceId] });
@@ -260,11 +341,13 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
         const pos = n.pinned
           ? { x: n.x, y: n.y }
           : positions[n.id] ?? { x: n.x || 120, y: n.y || 120 };
+        const dims = measuredDims[n.id];
         return {
           id: n.id,
           type: "research",
           position: pos,
           selected: n.id === selectedNodeId,
+          ...(dims ? { measured: dims } : {}),
           data: {
             node: n,
             dimmed: neighborIds ? !neighborIds.has(n.id) : false,
@@ -272,15 +355,26 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
           },
         };
       }),
-    [visibleNodes, positions, selectedNodeId, neighborIds]
+    [visibleNodes, positions, measuredDims, selectedNodeId, neighborIds]
   );
 
-  const rfEdges: Edge<ResearchFlowEdgeData>[] = useMemo(
-    () =>
-      visibleEdges.map((e) => ({
+  const rfEdges: Edge<ResearchFlowEdgeData>[] = useMemo(() => {
+    const posById = new Map(rfNodes.map((rn) => [rn.id, rn.position]));
+    return visibleEdges.map((e) => {
+      const srcPos = posById.get(e.source_id);
+      const tgtPos = posById.get(e.target_id);
+      const srcWidth = measuredDims[e.source_id]?.width ?? 240;
+      const tgtWidth = measuredDims[e.target_id]?.width ?? 240;
+      const srcCenterX = (srcPos?.x ?? 0) + srcWidth / 2;
+      const tgtCenterX = (tgtPos?.x ?? 0) + tgtWidth / 2;
+      const sourceOnLeft = srcCenterX <= tgtCenterX;
+
+      return {
         id: e.id,
         source: e.source_id,
         target: e.target_id,
+        sourceHandle: sourceOnLeft ? "right" : "left",
+        targetHandle: sourceOnLeft ? "left" : "right",
         type: "research",
         selected: e.id === selectedEdgeId,
         data: {
@@ -289,9 +383,9 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             ? !(neighborIds.has(e.source_id) && neighborIds.has(e.target_id))
             : false,
         },
-      })),
-    [visibleEdges, selectedEdgeId, neighborIds]
-  );
+      };
+    });
+  }, [visibleEdges, rfNodes, measuredDims, selectedEdgeId, neighborIds]);
 
   const selectedNode = useMemo(
     () => rawNodes.find((n) => n.id === selectedNodeId) ?? null,
@@ -356,44 +450,58 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
     );
   }
 
+  const foundCluster = clusterFilter ? clusters.find((c) => c.id === clusterFilter) : null;
+  const activeClusterLabel = foundCluster
+    ? `${foundCluster.label} (${foundCluster.node_ids.length})`
+    : `All clusters (${clusters.length})`;
+
   return (
-    <div className="relative flex h-full flex-col gap-2.5">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-sage-support bg-ivory px-3 py-2">
-        <div className="flex items-center gap-2">
+    <div className="relative flex min-h-0 flex-1 flex-col gap-2">
+      {/* Single Graph Toolbar (Row 3) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-sage-support bg-ivory px-3 py-1.5">
+        <div className="flex min-w-0 items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-forest-muted" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-forest-deep/70" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search nodes…"
               aria-label="Search graph nodes"
-              className="h-7 w-40 rounded-[8px] border border-sage-support bg-sage-pale/40 pl-8 pr-2 text-xs text-forest-deep placeholder:text-forest-muted/70"
+              className="h-9 w-32 rounded-[8px] border border-sage-support bg-sage-pale/40 pl-8 pr-2 text-xs text-forest-deep placeholder:text-forest-deep/60"
             />
           </div>
 
-          <select
-            aria-label="Filter by cluster"
-            value={clusterFilter ?? ""}
-            onChange={(e) => setClusterFilter(e.target.value || null)}
-            className="h-7 rounded-[8px] border border-sage-support bg-ivory px-2 text-xs text-forest-deep"
-          >
-            <option value="">All clusters ({clusters.length})</option>
-            {clusters.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label} ({c.node_ids.length})
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-1.5">
+            <select
+              aria-label="Filter by cluster"
+              title={activeClusterLabel}
+              value={clusterFilter ?? ""}
+              onChange={(e) => setClusterFilter(e.target.value || null)}
+              className="h-9 max-w-[160px] truncate rounded-[8px] border border-sage-support bg-ivory px-2 text-xs text-forest-deep"
+            >
+              <option value="">All clusters ({clusters.length})</option>
+              {clusters.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label} ({c.node_ids.length})
+                </option>
+              ))}
+            </select>
+            <span
+              title={`${visibleNodes.length} visible nodes`}
+              className="inline-flex h-6 shrink-0 items-center rounded-full border border-sage-support bg-sage-pale px-2 text-[11px] font-medium text-forest-deep"
+            >
+              {visibleNodes.length}
+            </span>
+          </div>
 
           {focusNodeId && (
             <button
               type="button"
               onClick={() => setFocusNodeId(null)}
-              className="inline-flex items-center gap-1 rounded-[8px] border border-forest-muted bg-sage-pale px-2 py-1 text-[11px] font-medium text-forest-deep"
+              className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-forest-muted bg-sage-pale px-2.5 text-xs font-medium text-forest-deep"
             >
-              <Focus className="h-3 w-3" />
+              <Focus className="h-3.5 w-3.5" />
               <span>Exit focus</span>
             </button>
           )}
@@ -401,7 +509,7 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
 
         <div className="flex items-center gap-1.5">
           {/* View mode: Graph / List / Grid */}
-          <div className="flex items-center rounded-[8px] border border-sage-support bg-sage-pale/50 p-0.5">
+          <div className="flex h-9 items-center rounded-[8px] border border-sage-support bg-sage-pale/50 p-0.5">
             {(
               [
                 { id: "graph", icon: LayoutGrid, label: "Graph" },
@@ -417,13 +525,13 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
                   onClick={() => setViewMode(v.id)}
                   aria-label={`${v.label} view`}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-medium",
+                    "inline-flex h-7 items-center gap-1 rounded-[6px] px-2.5 text-xs font-medium transition-colors",
                     viewMode === v.id
-                      ? "bg-ivory text-forest-deep border border-sage-support"
-                      : "text-forest-muted hover:text-forest-deep"
+                      ? "border border-sage-support bg-ivory text-forest-deep"
+                      : "text-forest-deep/75 hover:text-forest-deep"
                   )}
                 >
-                  <Icon className="h-3 w-3" />
+                  <Icon className="h-3.5 w-3.5" />
                   <span>{v.label}</span>
                 </button>
               );
@@ -435,33 +543,93 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             <button
               type="button"
               onClick={() => setLayoutMode(layoutMode === "force" ? "layered" : "force")}
-              className="rounded-[8px] border border-sage-support bg-ivory px-2.5 py-1 text-[11px] font-medium text-forest-deep hover:bg-sage-pale"
+              className="inline-flex h-9 items-center rounded-[8px] border border-sage-support bg-ivory px-3 text-xs font-medium text-forest-deep hover:bg-sage-pale"
             >
               Layout: {layoutMode === "force" ? "Organic" : "Layered"}
             </button>
           )}
 
+          {/* Type Filters Popover */}
+          <Popover.Root>
+            <Popover.Trigger asChild>
+              <button
+                type="button"
+                aria-label="Filter node types"
+                className={cn(
+                  "inline-flex h-9 items-center gap-1.5 rounded-[8px] border px-3 text-xs font-medium transition-colors",
+                  typeFilter.length > 0
+                    ? "border-forest-muted bg-forest-muted text-ivory"
+                    : "border-sage-support bg-ivory text-forest-deep hover:bg-sage-pale"
+                )}
+              >
+                <Filter className="h-3.5 w-3.5" />
+                <span>{typeFilter.length > 0 ? `Filters (${typeFilter.length})` : "Filters"}</span>
+              </button>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                align="end"
+                sideOffset={6}
+                className="z-50 w-72 rounded-[12px] border border-sage-support bg-ivory p-3 shadow-float"
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-forest-deep">Node types</span>
+                  {(typeFilter.length > 0 || searchQuery || clusterFilter || focusNodeId) && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="text-[11px] font-medium text-forest-deep underline"
+                    >
+                      Reset all
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {ALL_NODE_TYPES.map((t) => {
+                    const active = typeFilter.includes(t);
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => toggleTypeFilter(t)}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-[11px] font-medium capitalize transition-colors",
+                          active
+                            ? "border-forest-muted bg-forest-muted text-ivory"
+                            : "border-sage-support bg-sage-pale/60 text-forest-deep hover:bg-sage-pale"
+                        )}
+                      >
+                        {t}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+
           <button
             type="button"
+            aria-pressed={showRejected}
             onClick={() => setShowRejected(!showRejected)}
             className={cn(
-              "inline-flex items-center gap-1 rounded-[8px] border px-2 py-1 text-[11px] font-medium",
+              "inline-flex h-9 items-center gap-1.5 rounded-[8px] border px-3 text-xs font-medium transition-colors",
               showRejected
-                ? "border-forest-muted bg-sage-pale text-forest-deep"
-                : "border-sage-support bg-ivory text-forest-muted"
+                ? "border-forest-muted bg-forest-muted text-ivory"
+                : "border-sage-support bg-ivory text-forest-deep hover:bg-sage-pale"
             )}
           >
-            <Eye className="h-3 w-3" />
-            <span>Rejected</span>
+            <Eye className="h-3.5 w-3.5" />
+            <span>Show rejected</span>
           </button>
 
           {duplicates.length > 0 && (
             <button
               type="button"
               onClick={() => setShowDuplicates((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-[8px] border border-ochre bg-ochre/15 px-2 py-1 text-[11px] font-medium text-forest-deep"
+              className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-ochre bg-ochre/15 px-2.5 text-xs font-medium text-forest-deep"
             >
-              <GitMerge className="h-3 w-3" />
+              <GitMerge className="h-3.5 w-3.5" />
               <span>Duplicates ({duplicates.length})</span>
             </button>
           )}
@@ -470,7 +638,7 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             type="button"
             aria-label="Undo graph change"
             onClick={() => undoMut.mutate()}
-            className="rounded-[8px] border border-sage-support bg-ivory p-1.5 text-forest-deep hover:bg-sage-pale"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-sage-support bg-ivory text-forest-deep hover:bg-sage-pale"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
@@ -478,42 +646,11 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             type="button"
             aria-label="Redo graph change"
             onClick={() => redoMut.mutate()}
-            className="rounded-[8px] border border-sage-support bg-ivory p-1.5 text-forest-deep hover:bg-sage-pale"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-sage-support bg-ivory text-forest-deep hover:bg-sage-pale"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
         </div>
-      </div>
-
-      {/* Type filter pills */}
-      <div className="flex flex-wrap items-center gap-1 px-1">
-        {ALL_NODE_TYPES.map((t) => {
-          const active = typeFilter.includes(t);
-          return (
-            <button
-              key={t}
-              type="button"
-              onClick={() => toggleTypeFilter(t)}
-              className={cn(
-                "rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize transition-colors",
-                active
-                  ? "border-forest-muted bg-forest-muted text-ivory"
-                  : "border-sage-support bg-ivory text-forest-muted hover:bg-sage-pale"
-              )}
-            >
-              {t}
-            </button>
-          );
-        })}
-        {(typeFilter.length > 0 || searchQuery || clusterFilter || focusNodeId) && (
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="ml-1 text-[10px] font-medium text-forest-muted underline"
-          >
-            Reset
-          </button>
-        )}
       </div>
 
       {/* Duplicate review queue */}
@@ -564,7 +701,10 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
       )}
 
       {/* Main Graph / List / Grid Container */}
-      <div className="relative min-h-[380px] flex-1 overflow-hidden rounded-[12px] border border-sage-support bg-ivory">
+      <div
+        data-testid="graph-canvas-container"
+        className="relative min-h-0 flex-1 overflow-hidden rounded-[12px] border border-sage-support bg-ivory"
+      >
         {visibleNodes.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center p-8 text-center">
             <p className="font-serif text-base font-medium text-forest-deep">No graph nodes yet</p>
@@ -621,48 +761,52 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             ))}
           </div>
         ) : (
-          <ReactFlow
-            nodes={rfNodes}
-            edges={rfEdges}
-            nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
-            onNodeClick={(_, n) => setSelectedNodeId(n.id)}
-            onEdgeClick={(_, e) => setSelectedEdgeId(e.id)}
-            onNodeMouseEnter={(_, n) => setHoveredNodeId(n.id)}
-            onNodeMouseLeave={() => setHoveredNodeId(null)}
-            onNodeDragStop={onNodeDragStop}
-            onConnect={onConnect}
-            fitView
-            minZoom={0.2}
-            maxZoom={1.8}
-          >
-            <Background color="#D7DFD2" gap={20} />
-            <Controls />
-            <MiniMap
-              nodeColor="#526B58"
-              maskColor="rgba(232, 238, 229, 0.5)"
-              className="!border !border-sage-support !bg-ivory"
-            />
-            {clusters.length > 0 && (
-              <Panel position="top-left" className="flex flex-wrap gap-1.5">
-                {clusters.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setClusterFilter(clusterFilter === c.id ? null : c.id)}
-                    className={cn(
-                      "rounded-full border px-2.5 py-0.5 text-[10px] font-medium transition-colors",
-                      clusterFilter === c.id
-                        ? "border-forest-muted bg-forest-muted text-ivory"
-                        : "border-sage-support bg-sage-pale/90 text-forest-deep"
-                    )}
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </Panel>
-            )}
-          </ReactFlow>
+          <ReactFlowProvider>
+            <ReactFlow
+              nodes={rfNodes}
+              edges={rfEdges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              connectionMode={ConnectionMode.Loose}
+              onNodeClick={(_, n) => setSelectedNodeId(n.id)}
+              onEdgeClick={(_, e) => setSelectedEdgeId(e.id)}
+              onNodeMouseEnter={(_, n) => setHoveredNodeId(n.id)}
+              onNodeMouseLeave={() => setHoveredNodeId(null)}
+              onNodeDragStop={onNodeDragStop}
+              onConnect={onConnect}
+              fitView
+              fitViewOptions={{ padding: 0.15 }}
+              minZoom={0.2}
+              maxZoom={1.8}
+            >
+              <GraphLayoutController
+                visibleNodes={visibleNodes}
+                visibleEdges={visibleEdges}
+                layoutMode={layoutMode}
+                onLayoutComputed={handleLayoutComputed}
+              />
+              <Background color="#D7DFD2" gap={20} />
+              <Controls
+                position="bottom-left"
+                className="!m-4 !rounded-[10px] !border !border-sage-support !bg-ivory !shadow-none"
+              />
+              <MiniMap
+                position="bottom-right"
+                style={{ width: 160, height: 100 }}
+                className="!mb-8 !mr-4 !rounded-[10px] !border !border-sage-support !bg-ivory !shadow-none"
+                nodeColor={(n) => {
+                  const nodeType = (n.data as ResearchFlowNodeData | undefined)?.node?.type ?? "concept";
+                  return (MINIMAP_TOKEN[nodeType] ?? MINIMAP_TOKEN.concept).fill;
+                }}
+                nodeStrokeColor={(n) => {
+                  const nodeType = (n.data as ResearchFlowNodeData | undefined)?.node?.type ?? "concept";
+                  return (MINIMAP_TOKEN[nodeType] ?? MINIMAP_TOKEN.concept).stroke;
+                }}
+                nodeStrokeWidth={2}
+                maskColor="rgba(215, 223, 210, 0.45)"
+              />
+            </ReactFlow>
+          </ReactFlowProvider>
         )}
 
         {/* Edge Provenance Popover */}

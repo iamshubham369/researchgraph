@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("ask -> compare -> inline artifact; approval card pauses and resumes a run", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/");
+  await page.goto("/workspace");
 
   // Isolated workspace
   await page.getByRole("button", { name: /New workspace/i }).click();

@@ -62,7 +62,7 @@ const NODE_STYLE: Record<
   },
   concept: {
     icon: Lightbulb,
-    shapeClass: "rounded-full px-4",
+    shapeClass: "rounded-[24px] px-3.5",
     surfaceClass: "bg-sage-pale border-sage-support",
     label: "Concept",
   },
@@ -114,8 +114,11 @@ const TRUST_BADGE: Record<TrustLevel, { text: string; cls: string }> = {
   verified: { text: "Verified", cls: "bg-forest-muted text-ivory" },
   reproduced: { text: "Reproduced", cls: "bg-forest-muted/90 text-ivory" },
   user_confirmed: { text: "Confirmed", cls: "bg-sage-support text-forest-deep" },
-  ai_hypothesis: { text: "AI Hypothesis", cls: "bg-sage-pale text-forest-muted border border-sage-support" },
-  unverified: { text: "Unverified", cls: "bg-ochre/20 text-forest-deep" },
+  ai_hypothesis: {
+    text: "AI Hypothesis",
+    cls: "bg-sage-pale text-forest-deep border border-sage-support",
+  },
+  unverified: { text: "Unverified", cls: "bg-ochre/25 text-forest-deep border border-ochre/50" },
 };
 
 export function ResearchNode({ data, selected }: NodeProps) {
@@ -126,44 +129,67 @@ export function ResearchNode({ data, selected }: NodeProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.92 }}
+      initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: dimmed ? 0.32 : 1, scale: 1 }}
       transition={{ duration: 0.22 }}
       data-testid={`graph-node-${node.type}`}
       className={cn(
-        "min-w-[170px] max-w-[230px] border px-3 py-2 text-left transition-colors",
+        "box-border w-[240px] min-w-[220px] max-w-[260px] min-h-[104px] border px-3 py-2.5 text-left transition-shadow",
         style.shapeClass,
         style.surfaceClass,
         selected && "ring-2 ring-forest-muted",
         highlighted && "border-forest-deep"
       )}
     >
-      <Handle type="target" position={Position.Left} className="!h-2 !w-2 !bg-forest-muted" />
-      <div className="mb-1 flex items-center justify-between gap-1.5">
-        <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-forest-muted">
-          <Icon className="h-3 w-3 shrink-0" />
-          {style.label}
-        </span>
-        <div className="flex items-center gap-1">
-          {node.pinned && (
-            <Pin className="h-3 w-3 text-forest-muted" aria-label="Pinned position" />
+      <Handle
+        id="left"
+        type="target"
+        position={Position.Left}
+        className="!h-2.5 !w-2.5 !border !border-ivory !bg-forest-muted"
+      />
+      {/* Own top-right row for pin + trust badge so it never clips */}
+      <div className="mb-1 flex items-center justify-end gap-1.5">
+        {node.pinned && (
+          <Pin
+            className="h-3 w-3 shrink-0 text-forest-deep"
+            aria-label="Pinned position"
+          />
+        )}
+        <span
+          className={cn(
+            "shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium leading-none",
+            trust.cls
           )}
-          <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-medium", trust.cls)}>
-            {trust.text}
-          </span>
-        </div>
+        >
+          {trust.text}
+        </span>
       </div>
 
-      <div className="line-clamp-2 text-xs font-medium leading-snug text-forest-deep">
+      {/* Type label row */}
+      <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-forest-deep/80">
+        <Icon className="h-3 w-3 shrink-0" />
+        <span className="truncate">{style.label}</span>
+      </div>
+
+      {/* Title (2-line clamp + full tooltip) */}
+      <div
+        title={node.title}
+        className="line-clamp-2 text-xs font-medium leading-snug text-forest-deep"
+      >
         {node.title}
       </div>
 
       {node.evidence?.length > 0 && (
-        <div className="mt-1 text-[10px] text-forest-muted">
+        <div className="mt-1.5 text-[10px] font-medium text-forest-deep/75">
           {node.evidence.length} {node.evidence.length === 1 ? "evidence ref" : "evidence refs"}
         </div>
       )}
-      <Handle type="source" position={Position.Right} className="!h-2 !w-2 !bg-forest-muted" />
+      <Handle
+        id="right"
+        type="source"
+        position={Position.Right}
+        className="!h-2.5 !w-2.5 !border !border-ivory !bg-forest-muted"
+      />
     </motion.div>
   );
 }

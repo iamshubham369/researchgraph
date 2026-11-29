@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { SettingsModal } from "@/components/settings/SettingsModal";
 import {
   Activity,
-  ArrowLeft,
   BookOpen,
   Bookmark,
   Bot,
@@ -45,6 +46,8 @@ interface AppShellProps {
   onPanelOpenChange?: (open: boolean) => void;
   adaptiveMode?: AdaptiveMode;
   onAdaptiveModeChange?: (mode: AdaptiveMode) => void;
+  researchQuestion?: string;
+  onSaveWorkspace?: (patch: { title: string; research_question: string }) => Promise<void> | void;
 }
 
 const TABS: Array<{ id: WorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -78,7 +81,10 @@ export function AppShell({
   onPanelOpenChange,
   adaptiveMode = "explore",
   onAdaptiveModeChange,
+  researchQuestion,
+  onSaveWorkspace,
 }: AppShellProps) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [internalTab, setInternalTab] = useState<WorkspaceTab>("graph");
   const [internalOpen, setInternalOpen] = useState(false);
 
@@ -112,7 +118,7 @@ export function AppShell({
         aria-label="Primary navigation"
         className="flex w-60 shrink-0 flex-col border-r border-sage-support bg-sage-pale/70 px-3 py-4"
       >
-        <div className="mb-5 flex items-center gap-2.5 px-2">
+        <Link href="/" className="mb-5 flex items-center gap-2.5 rounded-[10px] px-2 py-1 hover:bg-sage-support/40">
           <div className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-sage-support bg-forest-muted text-ivory">
             <GitBranch className="h-4 w-4" />
           </div>
@@ -122,7 +128,7 @@ export function AppShell({
             </div>
             <div className="text-[11px] text-forest-muted">Living Research Studio</div>
           </div>
-        </div>
+        </Link>
 
         <button
           type="button"
@@ -188,6 +194,7 @@ export function AppShell({
         <div className="mt-auto border-t border-sage-support pt-3">
           <button
             type="button"
+            onClick={() => setSettingsOpen(true)}
             className="flex w-full items-center gap-2 rounded-[10px] px-2 py-2 text-sm text-forest-deep/80 hover:bg-sage-support/50"
           >
             <Settings className="h-4 w-4 text-forest-muted" />
@@ -198,31 +205,28 @@ export function AppShell({
 
       {/* Main Content Area: Full-Width Chat + Full-Space Right Slider Drawer */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-sage-support bg-ivory px-5">
-          <div className="flex min-w-0 items-center gap-3">
+        {/* Top Bar (Row 1) */}
+        <header className="flex h-12 shrink-0 items-center justify-between border-b border-sage-support bg-ivory px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <h1 className="truncate font-serif text-lg font-medium text-forest-deep">
               {workspaceTitle}
             </h1>
-            <span className="rounded-full border border-sage-support bg-sage-pale px-2.5 py-0.5 text-xs font-medium text-forest-muted">
-              {adaptiveMode}
-            </span>
             {onToggleSave && (
               <button
                 type="button"
                 onClick={onToggleSave}
-                className="rounded-full border border-sage-support bg-ivory px-2.5 py-0.5 text-xs font-medium text-forest-deep hover:bg-sage-pale"
+                className="shrink-0 rounded-full border border-sage-support bg-ivory px-2.5 py-0.5 text-xs font-medium text-forest-deep hover:bg-sage-pale"
               >
                 {isSaved ? "Saved" : "Save"}
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <div
               role="group"
               aria-label="Workspace state"
-              className="flex items-center rounded-[10px] border border-sage-support bg-sage-pale/60 p-0.5"
+              className="flex h-9 items-center rounded-[10px] border border-sage-support bg-sage-pale p-0.5"
             >
               {MODES.map((m) => (
                 <button
@@ -230,10 +234,10 @@ export function AppShell({
                   type="button"
                   onClick={() => onAdaptiveModeChange?.(m.id)}
                   className={cn(
-                    "rounded-[8px] px-2.5 py-1 text-xs font-medium transition-colors",
+                    "h-7 rounded-[8px] px-2.5 text-xs font-medium transition-colors",
                     adaptiveMode === m.id
                       ? "border border-sage-support bg-ivory text-forest-deep"
-                      : "text-forest-muted hover:text-forest-deep"
+                      : "text-forest-deep/75 hover:text-forest-deep"
                   )}
                 >
                   {m.label}
@@ -244,7 +248,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setOpen(!panelOpen)}
-              className="flex items-center gap-1.5 rounded-[10px] border border-sage-support bg-sage-pale px-3 py-1.5 text-xs font-medium text-forest-deep hover:bg-sage-support/60"
+              className="flex h-9 items-center gap-1.5 rounded-[10px] border border-sage-support bg-sage-pale px-3 text-xs font-medium text-forest-deep hover:bg-sage-support/60"
             >
               {panelOpen ? (
                 <>
@@ -261,11 +265,11 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Quick Workspace Tab Strip (opens full-space right slider to selected tab) */}
+        {/* Workspace Tab Strip (Row 2) */}
         <div
           role="tablist"
           aria-label="Workspace views"
-          className="flex shrink-0 items-center justify-between border-b border-sage-support bg-sage-pale/40 px-4 py-1.5"
+          className="flex shrink-0 items-center border-b border-sage-support bg-sage-tint px-4 py-1.5"
         >
           <div className="flex items-center gap-1">
             {TABS.map((tab) => {
@@ -279,10 +283,10 @@ export function AppShell({
                   aria-selected={selected}
                   onClick={() => openTab(tab.id)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    "flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-medium transition-colors",
                     selected
                       ? "border border-forest-muted bg-forest-muted text-ivory"
-                      : "text-forest-muted hover:bg-sage-pale hover:text-forest-deep"
+                      : "text-forest-deep/80 hover:bg-sage-pale hover:text-forest-deep"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -291,17 +295,6 @@ export function AppShell({
               );
             })}
           </div>
-
-          {panelOpen && (
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="inline-flex items-center gap-1 rounded-[8px] border border-sage-support bg-ivory px-2.5 py-1 text-xs font-medium text-forest-deep hover:bg-sage-pale"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Chat</span>
-            </button>
-          )}
         </div>
 
         {/* Content Stack: Central Conversation underneath + Full-Space Right Slider */}
@@ -332,17 +325,22 @@ export function AppShell({
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 z-30 flex flex-col border-l border-sage-support bg-sage-pale/95 backdrop-blur-none"
+                className="absolute inset-0 z-30 flex min-h-0 flex-col bg-sage-pale"
               >
-                <div className="min-h-0 flex-1 overflow-auto p-4">
+                <div
+                  className={cn(
+                    "flex min-h-0 flex-1 flex-col",
+                    activeTab === "graph" ? "overflow-hidden p-3" : "overflow-auto p-4"
+                  )}
+                >
                   {workspaceContent ? (
                     workspaceContent(activeTab)
                   ) : (
-                    <div className="flex h-full flex-col items-center justify-center rounded-[12px] border border-dashed border-sage-support bg-ivory/60 p-8 text-center">
+                    <div className="flex h-full flex-col items-center justify-center rounded-[12px] border border-dashed border-sage-support bg-ivory p-8 text-center">
                       <p className="font-serif text-base font-medium text-forest-deep">
                         Empty {activeTab} view
                       </p>
-                      <p className="mt-1 text-xs text-forest-deep/70">
+                      <p className="mt-1 text-xs text-forest-deep/75">
                         Add a source or start a research prompt to populate this workspace view.
                       </p>
                     </div>
@@ -353,6 +351,13 @@ export function AppShell({
           </AnimatePresence>
         </div>
       </div>
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        workspaceTitle={workspaceTitle}
+        researchQuestion={researchQuestion}
+        onSaveWorkspace={onSaveWorkspace}
+      />
     </div>
   );
 }
