@@ -187,8 +187,8 @@ test("Landing page renders with glassmorphism and Settings modal works in both l
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("dialog", { name: "Workspace settings" })).toHaveCount(0);
 
-  // Navigate to workspace via Launch Workspace CTA and verify Settings works there too
-  await page.getByRole("link", { name: /Launch Workspace/i }).click();
+  // Navigate to workspace via Open Studio CTA and verify Settings works there too
+  await page.getByRole("link", { name: /Open Studio/i }).click();
   await expect(page).toHaveURL(/\/workspace/);
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByRole("dialog", { name: "Workspace settings" })).toBeVisible();

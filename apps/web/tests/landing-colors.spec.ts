@@ -26,7 +26,8 @@ test("Landing page renders glassmorphism, gradients, and working Settings + Stud
 
     expect(hasGlassAndGradient.hasBlur).toBe(true);
     expect(hasGlassAndGradient.hasGradient).toBe(true);
-    await expect(page.getByRole("link", { name: /Launch Workspace/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Launch Workspace/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open Studio/i })).toBeVisible();
     await page.screenshot({ path: `../../docs/ui-fix/landing/${vp.name}`, fullPage: true });
   }
 });
