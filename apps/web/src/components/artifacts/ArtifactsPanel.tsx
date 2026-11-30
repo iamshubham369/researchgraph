@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { FileText, Layers } from "lucide-react";
 import { api } from "@/lib/api";
 import { ArtifactRenderer } from "./ArtifactRenderer";
 
@@ -19,15 +20,19 @@ export function ArtifactsPanel({
   });
 
   if (isLoading) {
-    return <div className="h-28 animate-pulse rounded-[12px] bg-sage-pale" />;
+    return <div className="h-36 animate-pulse rounded-[16px] bg-sage-pale" />;
   }
 
   if (artifacts.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center rounded-[12px] border border-dashed border-sage-support bg-ivory/60 p-8 text-center">
-        <p className="font-serif text-base font-medium text-forest-deep">No artifacts generated yet</p>
-        <p className="mt-1 text-xs text-forest-deep/70">
-          Ask ResearchGraph to compare papers, find research gaps, or plan an experiment.
+      <div className="flex h-full flex-col items-center justify-center rounded-[16px] border border-dashed border-sage-support bg-cream p-10 text-center shadow-card">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-[14px] border border-sage-support bg-sage-pale text-forest-muted">
+          <Layers className="h-7 w-7" />
+        </div>
+        <h2 className="text-[24px] font-bold text-forest-deep">No artifacts generated yet</h2>
+        <p className="mt-2 max-w-md text-[17px] leading-relaxed text-forest-deep/75">
+          Ask ResearchGraph in chat to compare papers, map research gaps, or generate experiment
+          reports, notes, and structured tables.
         </p>
       </div>
     );
@@ -38,11 +43,27 @@ export function ArtifactsPanel({
     : artifacts;
 
   return (
-    <div className="space-y-4">
-      {ordered.map((art) => (
-        <ArtifactRenderer key={art.id} artifact={art} />
-      ))}
+    <div className="space-y-5">
+      <div className="rounded-[16px] border border-sage-support bg-cream p-5 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[24px] font-bold text-forest-deep">Research Artifacts</h2>
+            <p className="mt-0.5 text-[16px] text-forest-muted">
+              Generated comparison tables, gap maps, reports, code, datasets, and research notes.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sage-support bg-sage-pale px-3.5 py-1 text-[14px] font-bold text-forest-deep">
+            <FileText className="h-4 w-4 text-forest-muted" />
+            {artifacts.length} {artifacts.length === 1 ? "Artifact" : "Artifacts"}
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-5">
+        {ordered.map((art) => (
+          <ArtifactRenderer key={art.id} artifact={art} />
+        ))}
+      </div>
     </div>
   );
 }
-
