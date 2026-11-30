@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import settings
 from app.db.seed import seed_demo_workspace
 from app.db.session import init_db, session_scope
 from app.routes.agents import router as agents_router
@@ -25,9 +26,22 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="ResearchGraph API", version="0.1.0", lifespan=lifespan)
 
+DEFAULT_CORS_ORIGINS = [
+    "https://researchgraph-one.vercel.app",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+extra_origins = [
+    origin.strip().rstrip("/")
+    for origin in settings.cors_origins.split(",")
+    if origin.strip()
+]
+allowed_origins = list(dict.fromkeys([*DEFAULT_CORS_ORIGINS, *extra_origins]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=allowed_origins,
     allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],

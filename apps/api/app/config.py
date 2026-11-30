@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     api_host: str = "127.0.0.1"
     api_port: int = 8000
+    cors_origins: str = ""
 
     @model_validator(mode="after")
     def _resolve_relative_paths(self) -> "Settings":
