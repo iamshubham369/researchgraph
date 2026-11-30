@@ -17,7 +17,7 @@ export function TiptapNoteEditor({ value, onSave }: TiptapNoteEditorProps) {
     editorProps: {
       attributes: {
         class:
-          "min-h-[84px] rounded-[10px] border border-sage-support bg-ivory px-3 py-2 text-xs leading-relaxed text-forest-deep focus:outline-none",
+          "min-h-[96px] rounded-[10px] border border-sage-support bg-ivory px-3.5 py-2.5 text-[16px] leading-relaxed text-forest-deep focus:outline-none",
       },
     },
   });
@@ -31,13 +31,13 @@ export function TiptapNoteEditor({ value, onSave }: TiptapNoteEditorProps) {
   if (!editor) return null;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <EditorContent editor={editor} />
       <div className="flex justify-end">
         <button
           type="button"
           onClick={() => onSave(editor.getText())}
-          className="rounded-[8px] border border-sage-support bg-sage-pale px-2.5 py-1 text-[11px] font-medium text-forest-deep hover:bg-sage-support"
+          className="rounded-[10px] border border-sage-support bg-sage-pale px-3.5 py-1.5 text-[15px] font-bold text-forest-deep hover:bg-sage-support"
         >
           Save note
         </button>
