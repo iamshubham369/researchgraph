@@ -28,8 +28,10 @@ import {
   Grid,
   LayoutGrid,
   List,
+  Maximize2,
   Pin,
   PinOff,
+  Plus,
   Redo2,
   Search,
   Trash2,
@@ -187,6 +189,11 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
 
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({});
   const [showDuplicates, setShowDuplicates] = useState(false);
+  const [addNodeOpen, setAddNodeOpen] = useState(false);
+  const [newNodeType, setNewNodeType] = useState<string>("concept");
+  const [newNodeTitle, setNewNodeTitle] = useState("");
+  const [newNodeSummary, setNewNodeSummary] = useState("");
+  const [rfInstance, setRfInstance] = useState<{ fitView: (opts?: { padding?: number; duration?: number }) => void } | null>(null);
 
   const { data: graphData, isLoading, isError, refetch } = useQuery({
     queryKey: [
@@ -324,6 +331,25 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
     onSuccess: invalidateGraph,
   });
 
+  const createNodeMut = useMutation({
+    mutationFn: () =>
+      api.createNode({
+        workspace_id: workspaceId,
+        type: newNodeType,
+        title: newNodeTitle.trim(),
+        summary: newNodeSummary.trim(),
+      }),
+    onSuccess: (created) => {
+      invalidateGraph();
+      setSelectedNodeId(created.id);
+      setAddNodeOpen(false);
+      setNewNodeTitle("");
+      setNewNodeSummary("");
+      toast.success(`Added ${created.type} node "${created.title}"`);
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to create node"),
+  });
+
   // Neighborhood highlight set on hover
   const neighborIds = useMemo(() => {
     if (!hoveredNodeId) return null;
@@ -457,28 +483,28 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col gap-2">
-      {/* Single Graph Toolbar (Row 3) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-sage-support bg-ivory px-3 py-1.5">
-        <div className="flex min-w-0 items-center gap-2">
+      {/* Single Graph Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-sage-support bg-cream px-4 py-2.5 shadow-card">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-forest-deep/70" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-forest-muted" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search nodes…"
               aria-label="Search graph nodes"
-              className="h-9 w-32 rounded-[8px] border border-sage-support bg-sage-pale/40 pl-8 pr-2 text-xs text-forest-deep placeholder:text-forest-deep/60"
+              className="h-10 w-44 rounded-[10px] border border-sage-support bg-ivory pl-9 pr-3 text-[15px] text-forest-deep placeholder:text-forest-muted/70 focus:border-forest-muted focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <select
               aria-label="Filter by cluster"
               title={activeClusterLabel}
               value={clusterFilter ?? ""}
               onChange={(e) => setClusterFilter(e.target.value || null)}
-              className="h-9 max-w-[160px] truncate rounded-[8px] border border-sage-support bg-ivory px-2 text-xs text-forest-deep"
+              className="h-10 max-w-[190px] truncate rounded-[10px] border border-sage-support bg-ivory px-3 text-[15px] text-forest-deep focus:border-forest-muted focus:outline-none"
             >
               <option value="">All clusters ({clusters.length})</option>
               {clusters.map((c) => (
@@ -489,9 +515,9 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             </select>
             <span
               title={`${visibleNodes.length} visible nodes`}
-              className="inline-flex h-6 shrink-0 items-center rounded-full border border-sage-support bg-sage-pale px-2 text-[11px] font-medium text-forest-deep"
+              className="inline-flex h-8 shrink-0 items-center rounded-full border border-sage-support bg-sage-pale px-3 text-[14px] font-bold text-forest-deep"
             >
-              {visibleNodes.length}
+              {visibleNodes.length} nodes
             </span>
           </div>
 
@@ -499,17 +525,27 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             <button
               type="button"
               onClick={() => setFocusNodeId(null)}
-              className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-forest-muted bg-sage-pale px-2.5 text-xs font-medium text-forest-deep"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-forest-muted bg-sage-pale px-3 text-[15px] font-bold text-forest-deep"
             >
-              <Focus className="h-3.5 w-3.5" />
+              <Focus className="h-4 w-4" />
               <span>Exit focus</span>
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Add Node */}
+          <button
+            type="button"
+            onClick={() => setAddNodeOpen(true)}
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-forest-deep px-3.5 text-[15px] font-bold text-ivory shadow-sm transition-colors hover:bg-forest-muted"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Node</span>
+          </button>
+
           {/* View mode: Graph / List / Grid */}
-          <div className="flex h-9 items-center rounded-[8px] border border-sage-support bg-sage-pale/50 p-0.5">
+          <div className="flex h-10 items-center rounded-[10px] border border-sage-support bg-sage-pale/60 p-1">
             {(
               [
                 { id: "graph", icon: LayoutGrid, label: "Graph" },
@@ -525,28 +561,40 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
                   onClick={() => setViewMode(v.id)}
                   aria-label={`${v.label} view`}
                   className={cn(
-                    "inline-flex h-7 items-center gap-1 rounded-[6px] px-2.5 text-xs font-medium transition-colors",
+                    "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[15px] font-bold transition-colors",
                     viewMode === v.id
-                      ? "border border-sage-support bg-ivory text-forest-deep"
+                      ? "bg-ivory text-forest-deep shadow-sm"
                       : "text-forest-deep/75 hover:text-forest-deep"
                   )}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-4 w-4" />
                   <span>{v.label}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Layout mode */}
+          {/* Layout mode & Fit to Screen */}
           {viewMode === "graph" && (
-            <button
-              type="button"
-              onClick={() => setLayoutMode(layoutMode === "force" ? "layered" : "force")}
-              className="inline-flex h-9 items-center rounded-[8px] border border-sage-support bg-ivory px-3 text-xs font-medium text-forest-deep hover:bg-sage-pale"
-            >
-              Layout: {layoutMode === "force" ? "Organic" : "Layered"}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setLayoutMode(layoutMode === "force" ? "layered" : "force")}
+                className="inline-flex h-10 items-center rounded-[10px] border border-sage-support bg-ivory px-3.5 text-[15px] font-bold text-forest-deep hover:bg-sage-pale"
+              >
+                Layout: {layoutMode === "force" ? "Organic" : "Layered"}
+              </button>
+              <button
+                type="button"
+                onClick={() => rfInstance?.fitView({ padding: 0.15, duration: 250 })}
+                title="Fit graph to screen"
+                aria-label="Fit to screen"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-sage-support bg-ivory px-3 text-[15px] font-bold text-forest-deep hover:bg-sage-pale"
+              >
+                <Maximize2 className="h-4 w-4 text-forest-muted" />
+                <span>Fit</span>
+              </button>
+            </>
           )}
 
           {/* Type Filters Popover */}
@@ -556,13 +604,13 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
                 type="button"
                 aria-label="Filter node types"
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-[8px] border px-3 text-xs font-medium transition-colors",
+                  "inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-3.5 text-[15px] font-bold transition-colors",
                   typeFilter.length > 0
                     ? "border-forest-muted bg-forest-muted text-ivory"
                     : "border-sage-support bg-ivory text-forest-deep hover:bg-sage-pale"
                 )}
               >
-                <Filter className="h-3.5 w-3.5" />
+                <Filter className="h-4 w-4" />
                 <span>{typeFilter.length > 0 ? `Filters (${typeFilter.length})` : "Filters"}</span>
               </button>
             </Popover.Trigger>
@@ -768,6 +816,7 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               connectionMode={ConnectionMode.Loose}
+              onInit={(inst) => setRfInstance(inst)}
               onNodeClick={(_, n) => setSelectedNodeId(n.id)}
               onEdgeClick={(_, e) => setSelectedEdgeId(e.id)}
               onNodeMouseEnter={(_, n) => setHoveredNodeId(n.id)}
@@ -893,29 +942,34 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
         {selectedNode && (
           <aside
             aria-label="Node inspector"
-            className="absolute right-3 top-3 bottom-3 z-20 flex w-80 flex-col overflow-y-auto rounded-[12px] border border-sage-support bg-ivory p-4 shadow-float"
+            className="absolute right-4 top-4 bottom-4 z-20 flex w-96 max-w-[calc(100%-2rem)] flex-col overflow-y-auto rounded-[16px] border border-sage-support bg-cream p-5 shadow-float"
           >
-            <div className="mb-2 flex items-start justify-between gap-2">
+            <div className="mb-3 flex items-start justify-between gap-2">
               <div>
-                <span className="text-[10px] font-medium uppercase tracking-wider text-forest-muted">
-                  {selectedNode.type} · {selectedNode.trust_level}
+                <span className="text-[14px] font-bold uppercase tracking-wider text-forest-muted">
+                  {selectedNode.type} · {selectedNode.trust_level.replaceAll("_", " ")}
                 </span>
-                <h3 className="mt-0.5 font-serif text-base font-medium leading-snug text-forest-deep">
+                <h3 className="mt-1 text-[22px] font-bold leading-snug text-forest-deep">
                   {selectedNode.title}
                 </h3>
               </div>
-              <button type="button" onClick={() => setSelectedNodeId(null)} aria-label="Close inspector">
-                <X className="h-4 w-4 text-forest-muted" />
+              <button
+                type="button"
+                onClick={() => setSelectedNodeId(null)}
+                aria-label="Close inspector"
+                className="rounded-[8px] p-1.5 text-forest-muted hover:bg-sage-pale hover:text-forest-deep"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mb-3 flex flex-wrap gap-1.5">
+            <div className="mb-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setFocusNodeId(focusNodeId === selectedNode.id ? null : selectedNode.id)}
-                className="inline-flex items-center gap-1 rounded-[8px] border border-sage-support bg-sage-pale px-2 py-1 text-[11px] font-medium text-forest-deep"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-sage-support bg-sage-pale px-3 py-1.5 text-[15px] font-bold text-forest-deep hover:bg-sage-support"
               >
-                <Focus className="h-3 w-3" />
+                <Focus className="h-4 w-4" />
                 <span>{focusNodeId === selectedNode.id ? "Unfocus" : "Focus"}</span>
               </button>
               <button
@@ -926,9 +980,9 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
                     body: { pinned: !selectedNode.pinned },
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-[8px] border border-sage-support bg-ivory px-2 py-1 text-[11px] font-medium text-forest-deep"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-sage-support bg-ivory px-3 py-1.5 text-[15px] font-bold text-forest-deep hover:bg-sage-pale"
               >
-                {selectedNode.pinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
+                {selectedNode.pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
                 <span>{selectedNode.pinned ? "Unpin" : "Pin"}</span>
               </button>
               {selectedNode.trust_level === "ai_hypothesis" && (
@@ -940,24 +994,24 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
                       body: { trust_level: "user_confirmed" },
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded-[8px] bg-forest-muted px-2 py-1 text-[11px] font-medium text-ivory"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-forest-deep px-3 py-1.5 text-[15px] font-bold text-ivory hover:bg-forest-muted"
                 >
-                  <Check className="h-3 w-3" />
+                  <Check className="h-4 w-4" />
                   Confirm
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => deleteNodeMut.mutate(selectedNode.id)}
-                className="inline-flex items-center gap-1 rounded-[8px] border border-clay/50 bg-ivory px-2 py-1 text-[11px] font-medium text-clay"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-clay/60 bg-ivory px-3 py-1.5 text-[15px] font-bold text-clay hover:bg-clay/10"
               >
-                <Trash2 className="h-3 w-3" />
+                <Trash2 className="h-4 w-4" />
                 Delete
               </button>
             </div>
 
-            <div className="mb-3">
-              <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-forest-muted">
+            <div className="mb-4">
+              <div className="mb-1.5 text-[14px] font-bold uppercase tracking-wider text-forest-muted">
                 Summary & Notes
               </div>
               <TiptapNoteEditor
@@ -966,18 +1020,18 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
               />
             </div>
 
-            <div className="mb-3">
-              <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-forest-muted">
+            <div className="mb-4">
+              <div className="mb-1.5 text-[14px] font-bold uppercase tracking-wider text-forest-muted">
                 Evidence Quotes ({selectedNode.evidence?.length ?? 0})
               </div>
               {selectedNode.evidence?.length ? (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {selectedNode.evidence.map((ev, idx) => (
                     <div
                       key={idx}
-                      className="rounded-[8px] border border-sage-support bg-sage-pale/40 p-2 text-[11px]"
+                      className="rounded-[10px] border border-sage-support bg-sage-pale/45 p-3 text-[15px]"
                     >
-                      <p className="italic text-forest-deep">“{ev.quote}”</p>
+                      <p className="italic leading-relaxed text-forest-deep">“{ev.quote}”</p>
                       {ev.source_id && ev.page && (
                         <button
                           type="button"
@@ -1002,10 +1056,10 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
             </div>
 
             <div>
-              <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-forest-muted">
+              <div className="mb-1.5 text-[14px] font-bold uppercase tracking-wider text-forest-muted">
                 Connections
               </div>
-              <ul className="space-y-1 text-xs">
+              <ul className="space-y-1.5 text-[15px]">
                 {rawEdges
                   .filter((e) => e.source_id === selectedNode.id || e.target_id === selectedNode.id)
                   .map((e) => {
@@ -1016,9 +1070,9 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
                         <button
                           type="button"
                           onClick={() => setSelectedEdgeId(e.id)}
-                          className="w-full rounded-[6px] border border-sage-support/70 bg-ivory px-2 py-1 text-left text-[11px] hover:bg-sage-pale/60"
+                          className="w-full rounded-[8px] border border-sage-support/80 bg-ivory px-3 py-2 text-left text-[15px] hover:bg-sage-pale/70"
                         >
-                          <span className="font-medium text-forest-muted">{e.type}</span>{" "}
+                          <span className="font-bold text-forest-muted">{e.type}</span>{" "}
                           <span className="text-forest-deep">{other?.title ?? otherId}</span>
                         </button>
                       </li>
@@ -1027,6 +1081,79 @@ export function GraphCanvas({ workspaceId }: { workspaceId: string }) {
               </ul>
             </div>
           </aside>
+        )}
+
+        {/* Add Node Modal */}
+        {addNodeOpen && (
+          <div
+            role="dialog"
+            aria-label="Add graph node"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-forest-deep/30 p-4 backdrop-blur-sm"
+            onClick={() => setAddNodeOpen(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-[16px] border border-sage-support bg-cream p-6 shadow-float"
+            >
+              <h3 className="text-[22px] font-bold text-forest-deep">Add Knowledge Node</h3>
+              <p className="mt-1 text-[15px] text-forest-muted">
+                Add a paper, dataset, code artifact, finding, or experiment directly to the graph.
+              </p>
+              <div className="mt-4 space-y-3.5">
+                <div>
+                  <label className="mb-1 block text-[15px] font-bold text-forest-deep">Type</label>
+                  <select
+                    value={newNodeType}
+                    onChange={(e) => setNewNodeType(e.target.value)}
+                    className="w-full rounded-[10px] border border-sage-support bg-ivory px-3 py-2 text-[16px] capitalize text-forest-deep focus:border-forest-muted focus:outline-none"
+                  >
+                    {ALL_NODE_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[15px] font-bold text-forest-deep">Title</label>
+                  <input
+                    type="text"
+                    value={newNodeTitle}
+                    onChange={(e) => setNewNodeTitle(e.target.value)}
+                    placeholder="e.g. PlantVillage Dataset"
+                    className="w-full rounded-[10px] border border-sage-support bg-ivory px-3 py-2 text-[16px] text-forest-deep focus:border-forest-muted focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[15px] font-bold text-forest-deep">Summary</label>
+                  <textarea
+                    rows={3}
+                    value={newNodeSummary}
+                    onChange={(e) => setNewNodeSummary(e.target.value)}
+                    placeholder="Optional notes or description…"
+                    className="w-full rounded-[10px] border border-sage-support bg-ivory px-3 py-2 text-[16px] text-forest-deep focus:border-forest-muted focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setAddNodeOpen(false)}
+                    className="rounded-[10px] border border-sage-support bg-ivory px-4 py-2 text-[15px] font-bold text-forest-deep hover:bg-sage-pale"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!newNodeTitle.trim() || createNodeMut.isPending}
+                    onClick={() => createNodeMut.mutate()}
+                    className="rounded-[10px] bg-forest-deep px-4 py-2 text-[15px] font-bold text-ivory hover:bg-forest-muted disabled:opacity-50"
+                  >
+                    Create Node
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>
