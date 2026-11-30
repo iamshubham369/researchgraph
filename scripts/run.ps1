@@ -17,6 +17,28 @@ if (-not (Test-Path $UvExe)) {
     if ($cmd) { $UvExe = $cmd.Source }
 }
 
+$PnpmCmd = Get-Command pnpm.cmd -ErrorAction SilentlyContinue
+$NpmCmd = Get-Command npm.cmd -ErrorAction SilentlyContinue
+
+function Invoke-WebPkg {
+    param([string[]]$ArgsList)
+    if ($PnpmCmd) {
+        & $PnpmCmd.Source @ArgsList
+    } elseif ($NpmCmd) {
+        $sub = $ArgsList[0]
+        $rest = if ($ArgsList.Length -gt 1) { $ArgsList[1..($ArgsList.Length - 1)] } else { @() }
+        if ($sub -eq "install") {
+            & npx.cmd --yes pnpm install @rest
+        } elseif ($sub -eq "test") {
+            & $NpmCmd.Source test -- @rest
+        } else {
+            & $NpmCmd.Source run $sub -- @rest
+        }
+    } else {
+        throw "Neither pnpm.cmd nor npm.cmd was found in PATH."
+    }
+}
+
 function Ensure-Env {
     if (-not (Test-Path (Join-Path $Root ".env"))) {
         Copy-Item (Join-Path $Root ".env.example") (Join-Path $Root ".env")
@@ -31,15 +53,18 @@ function Stop-ProcTree($proc) {
 
 switch ($Task) {
     "install" {
-        if (-not (Test-Path $VenvPython)) {
-            python -m venv (Join-Path $Root ".venv")
+        if (-not $UvExe -or -not (Test-Path $UvExe)) {
+            if (-not (Test-Path $VenvPython)) {
+                python -m venv (Join-Path $Root ".venv")
+            }
+            & $VenvPython -m pip install --upgrade pip uv
+            $UvExe = Join-Path $Root ".venv\Scripts\uv.exe"
         }
-        & $VenvPython -m pip install --upgrade pip uv
         Push-Location (Join-Path $Root "apps\api")
         & $UvExe sync
         Pop-Location
         Push-Location (Join-Path $Root "apps\web")
-        & pnpm.cmd install
+        Invoke-WebPkg @("install")
         Pop-Location
     }
     "api" {
@@ -51,7 +76,7 @@ switch ($Task) {
     "web" {
         Ensure-Env
         Push-Location (Join-Path $Root "apps\web")
-        & pnpm.cmd dev --port 3000
+        Invoke-WebPkg @("dev", "--port", "3000")
         Pop-Location
     }
     "dev" {
@@ -59,7 +84,7 @@ switch ($Task) {
         $apiProc = Start-Process -FilePath $ApiVenvPython -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory (Join-Path $Root "apps\api") -PassThru -NoNewWindow
         try {
             Push-Location (Join-Path $Root "apps\web")
-            & pnpm.cmd dev --port 3000
+            Invoke-WebPkg @("dev", "--port", "3000")
             Pop-Location
         } finally {
             Stop-ProcTree $apiProc
@@ -70,14 +95,14 @@ switch ($Task) {
         $buildId = Join-Path $Root "apps\web\.next\BUILD_ID"
         if (-not (Test-Path $buildId)) {
             Push-Location (Join-Path $Root "apps\web")
-            & pnpm.cmd build
+            Invoke-WebPkg @("build")
             if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
             Pop-Location
         }
         $apiProc = Start-Process -FilePath $ApiVenvPython -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000" -WorkingDirectory (Join-Path $Root "apps\api") -PassThru -NoNewWindow
         try {
             Push-Location (Join-Path $Root "apps\web")
-            & pnpm.cmd start --port 3000
+            Invoke-WebPkg @("start", "--port", "3000")
             Pop-Location
         } finally {
             Stop-ProcTree $apiProc
@@ -90,7 +115,7 @@ switch ($Task) {
         if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
         Pop-Location
         Push-Location (Join-Path $Root "apps\web")
-        & pnpm.cmd test
+        Invoke-WebPkg @("test")
         if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
         Pop-Location
     }
