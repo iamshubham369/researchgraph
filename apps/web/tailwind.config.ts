@@ -1,11 +1,14 @@
 import type { Config } from "tailwindcss";
 
+const TNR = ["\"Times New Roman\"", "Times", "Georgia", "serif"];
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         ivory: "var(--ivory)",
+        cream: "var(--cream)",
         sage: {
           pale: "var(--sage-pale)",
           support: "var(--sage-support)",
@@ -23,16 +26,17 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        serif: TNR,
+        sans: TNR,
+        mono: TNR,
       },
       borderRadius: {
-        card: "10px",
-        panel: "12px",
+        card: "12px",
+        panel: "16px",
       },
       boxShadow: {
-        float: "0 8px 24px -6px rgba(41, 55, 46, 0.12), 0 2px 6px -1px rgba(41, 55, 46, 0.06)",
+        card: "0 1px 3px rgba(41, 55, 46, 0.06), 0 4px 12px rgba(41, 55, 46, 0.04)",
+        float: "0 10px 28px -6px rgba(41, 55, 46, 0.12), 0 4px 10px -2px rgba(41, 55, 46, 0.06)",
         hero: "0 1px 2px rgba(41, 55, 46, 0.06), 0 8px 24px rgba(41, 55, 46, 0.06)",
       },
     },
@@ -41,4 +45,3 @@ const config: Config = {
 };
 
 export default config;
-

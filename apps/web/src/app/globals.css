@@ -5,6 +5,7 @@
 :root {
   --sage-pale: #E8EEE5;
   --ivory: #F7F5ED;
+  --cream: #FCFBF7;
   --forest-muted: #526B58;
   --sage-support: #D7DFD2;
   --sage-tint: #EFF3EC;
@@ -13,27 +14,36 @@
   --ochre: #B58940;
   --landing-clay: #A8574A;
   --landing-ochre: #A9822F;
+  --font-tnr: "Times New Roman", Times, Georgia, serif;
 }
 
 @layer base {
   * {
     border-color: var(--sage-support);
+    font-family: var(--font-tnr);
   }
 
   html,
   body {
     background-color: var(--ivory);
     color: var(--forest-deep);
-    font-family: var(--font-sans), system-ui, sans-serif;
+    font-family: var(--font-tnr);
+    font-size: 16px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, .font-heading {
-    font-family: var(--font-serif), Georgia, serif;
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-tnr);
+    font-weight: 700;
+  }
+
+  button, input, textarea, select, label, a, nav, th, td, p, span, div {
+    font-family: var(--font-tnr);
   }
 
   code, pre, .font-mono {
-    font-family: var(--font-mono), monospace;
+    font-family: var(--font-tnr);
   }
 
   :focus-visible {
@@ -46,6 +56,14 @@
   transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.react-flow__node,
+.react-flow__edge-text,
+.react-flow__controls,
+.recharts-wrapper,
+.recharts-text {
+  font-family: var(--font-tnr) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -53,4 +71,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-
