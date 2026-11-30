@@ -1,0 +1,8 @@
+{
+  "prompt_hash": "ca204c83e4364fe82381041d",
+  "schema": "ClusterLabelResponse",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "label": "Energy Management Solutions"
+  }
+}

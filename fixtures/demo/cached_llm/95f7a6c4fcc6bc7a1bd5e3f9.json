@@ -1,0 +1,94 @@
+{
+  "prompt_hash": "95f7a6c4fcc6bc7a1bd5e3f9",
+  "schema": "ExtractionBatch",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "Smart Energy Dashboard",
+        "type": "concept",
+        "aliases": [],
+        "description": "A live-style view of solar vs demand.",
+        "evidence": [
+          {
+            "chunk_id": "p6_c0",
+            "page": 6,
+            "quote": "Live-style view of solar vs demand"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "AI-Based Smart Scheduling",
+        "type": "concept",
+        "aliases": [],
+        "description": "Provides best-time suggestions based on rules in the prototype.",
+        "evidence": [
+          {
+            "chunk_id": "p6_c0",
+            "page": 6,
+            "quote": "Best-time suggestions (rule-based in prototype)"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Consumer Energy Management",
+        "type": "concept",
+        "aliases": [],
+        "description": "Manages pumps, EVs, and factory loads.",
+        "evidence": [
+          {
+            "chunk_id": "p6_c0",
+            "page": 6,
+            "quote": "Manage pumps, EVs, factory loads"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Solar Energy Analytics",
+        "type": "concept",
+        "aliases": [],
+        "description": "Tracks solar utilization over time.",
+        "evidence": [
+          {
+            "chunk_id": "p6_c0",
+            "page": 6,
+            "quote": "Track solar utilization over time"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Reward & Incentive System",
+        "type": "concept",
+        "aliases": [],
+        "description": "Provides points and savings for shifting energy usage.",
+        "evidence": [
+          {
+            "chunk_id": "p6_c0",
+            "page": 6,
+            "quote": "Points and savings for shifting"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Smart Notifications",
+        "type": "concept",
+        "aliases": [],
+        "description": "Alerts users when solar energy is plentiful.",
+        "evidence": [
+          {
+            "chunk_id": "p6_c0",
+            "page": 6,
+            "quote": "Alerts when solar is plentiful"
+          }
+        ],
+        "confidence": 1.0
+      }
+    ],
+    "relations": []
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "prompt_hash": "b3fcbc915b965644413527e8",
+  "schema": "ExtractionBatch",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "entities": [],
+    "relations": []
+  }
+}

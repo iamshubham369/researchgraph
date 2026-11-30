@@ -1,0 +1,8 @@
+{
+  "prompt_hash": "a3dbb8d2bd5f3446061a94a8",
+  "schema": "ClusterLabelResponse",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "label": "The Gap Analysis"
+  }
+}

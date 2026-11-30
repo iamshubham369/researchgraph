@@ -1,0 +1,169 @@
+{
+  "prompt_hash": "4559646a756b5e4ec308f80f",
+  "schema": "ExtractionBatch",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "SolarShift",
+        "type": "concept",
+        "aliases": [],
+        "description": "A system that manages energy data and scheduling based on solar and load inputs.",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "How SolarShift works"
+          }
+        ],
+        "confidence": 0.9
+      },
+      {
+        "name": "Energy Data",
+        "type": "concept",
+        "aliases": [],
+        "description": "Data related to solar and load inputs used in the SolarShift system.",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Energy Data"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "name": "Demand Analysis",
+        "type": "method",
+        "aliases": [],
+        "description": "A method to analyze demand and find flexible loads.",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Demand Analysis"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "name": "Smart Scheduling",
+        "type": "method",
+        "aliases": [],
+        "description": "A method to pick solar-hour slots for energy consumption.",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Smart Scheduling"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "name": "Consumer Participation",
+        "type": "concept",
+        "aliases": [],
+        "description": "The involvement of consumers in accepting or adjusting energy shifts.",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Consumer Participation"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "name": "Energy Shift",
+        "type": "concept",
+        "aliases": [],
+        "description": "The process of moving load to daytime hours.",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Load moves to day"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "name": "Rewards",
+        "type": "concept",
+        "aliases": [],
+        "description": "Incentives earned by consumers for participating in energy shifts.",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Rewards"
+          }
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "relations": [
+      {
+        "source_name": "SolarShift",
+        "source_type": "concept",
+        "relation": "produces",
+        "target_name": "Energy Data",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Energy Data"
+          }
+        ],
+        "confidence": 0.9
+      },
+      {
+        "source_name": "Demand Analysis",
+        "source_type": "method",
+        "relation": "supports",
+        "target_name": "Consumer Participation",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Find flexible loads"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "source_name": "Smart Scheduling",
+        "source_type": "method",
+        "relation": "supports",
+        "target_name": "Energy Shift",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Pick solar-hour slots"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "source_name": "Consumer Participation",
+        "source_type": "concept",
+        "relation": "motivates",
+        "target_name": "Rewards",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p5_c0",
+            "page": 5,
+            "quote": "Incentives earned"
+          }
+        ],
+        "confidence": 0.8
+      }
+    ]
+  }
+}

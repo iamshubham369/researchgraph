@@ -1,0 +1,80 @@
+{
+  "prompt_hash": "43b5e72d93897f7fa138fba8",
+  "schema": "ExtractionBatch",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "Solar generation",
+        "type": "concept",
+        "aliases": [],
+        "description": "The production of electricity from solar energy.",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "Solar generation"
+          }
+        ],
+        "confidence": 0.9
+      },
+      {
+        "name": "Electricity demand",
+        "type": "concept",
+        "aliases": [],
+        "description": "The amount of electricity required by consumers.",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "Electricity demand"
+          }
+        ],
+        "confidence": 0.9
+      },
+      {
+        "name": "Varnapur data",
+        "type": "dataset",
+        "aliases": [],
+        "description": "Data related to solar generation and electricity demand, though not measured.",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "not measured Varnapur data"
+          }
+        ],
+        "confidence": 0.8
+      },
+      {
+        "name": "The gap",
+        "type": "finding",
+        "aliases": [],
+        "description": "The discrepancy between high solar output during the day and increased demand after sunset.",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "The gap"
+          }
+        ],
+        "confidence": 0.85
+      },
+      {
+        "name": "Farmers, industries, EV stations and homes",
+        "type": "concept",
+        "aliases": [],
+        "description": "Entities that could shift electricity usage but lack the means to do so.",
+        "evidence": [
+          {
+            "chunk_id": "p2_c0",
+            "page": 2,
+            "quote": "Farmers, industries, EV stations and homes could shift usage – but have no easy way to."
+          }
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "relations": []
+  }
+}

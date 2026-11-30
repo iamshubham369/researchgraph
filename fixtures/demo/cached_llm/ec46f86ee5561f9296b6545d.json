@@ -1,0 +1,83 @@
+{
+  "prompt_hash": "ec46f86ee5561f9296b6545d",
+  "schema": "ExtractionBatch",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "SolarShift",
+        "type": "concept",
+        "aliases": [],
+        "description": "A smart energy management and demand scheduling platform.",
+        "evidence": [
+          {
+            "chunk_id": "p4_c0",
+            "page": 4,
+            "quote": "A smart energy management and demand scheduling platform."
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "flexible loads",
+        "type": "concept",
+        "aliases": [],
+        "description": "Electricity use that can be shifted to different times.",
+        "evidence": [
+          {
+            "chunk_id": "p4_c0",
+            "page": 4,
+            "quote": "Tells consumers the best time to run flexible loads"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "solar hours",
+        "type": "concept",
+        "aliases": [],
+        "description": "The time during the day when solar energy is most abundant.",
+        "evidence": [
+          {
+            "chunk_id": "p4_c0",
+            "page": 4,
+            "quote": "Rewards people who shift to solar hours"
+          }
+        ],
+        "confidence": 1.0
+      }
+    ],
+    "relations": [
+      {
+        "source_name": "SolarShift",
+        "source_type": "concept",
+        "relation": "motivates",
+        "target_name": "flexible loads",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p4_c0",
+            "page": 4,
+            "quote": "Tells consumers the best time to run flexible loads"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "source_name": "SolarShift",
+        "source_type": "concept",
+        "relation": "produces",
+        "target_name": "solar hours",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p4_c0",
+            "page": 4,
+            "quote": "Rewards people who shift to solar hours"
+          }
+        ],
+        "confidence": 1.0
+      }
+    ]
+  }
+}

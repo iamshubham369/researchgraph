@@ -1,0 +1,168 @@
+{
+  "prompt_hash": "42706721878bc36cfca1657a",
+  "schema": "ExtractionBatch",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "Platform architecture",
+        "type": "concept",
+        "aliases": [],
+        "description": "The overall structure and components involved in the system described.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Platform architecture"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Analytics layer",
+        "type": "concept",
+        "aliases": [],
+        "description": "A component of the platform that deals with solar utilization, shifted energy, participation, and savings estimates.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Analytics layer  solar utilization, shifted energy, participation and savings estimates"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Web dashboard",
+        "type": "concept",
+        "aliases": [],
+        "description": "A frontend component for consumers and DISCOM.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Web dashboard for consumers and DISCOM"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Backend API",
+        "type": "concept",
+        "aliases": [],
+        "description": "A backend component that manages users, devices, schedules, and rewards.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Backend API Users, devices, schedules, rewards"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Scheduling Engine",
+        "type": "concept",
+        "aliases": [],
+        "description": "A component that operates on rule-based and simulated data.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Scheduling Engine Rule-based, simulated data"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Database",
+        "type": "concept",
+        "aliases": [],
+        "description": "A storage component for load profiles, schedules, and history.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Database Load profiles, schedules, history"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Prototype",
+        "type": "concept",
+        "aliases": [],
+        "description": "An initial version of the system that runs on simulated data.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Prototype runs on simulated data."
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "name": "Pilot-phase goal",
+        "type": "concept",
+        "aliases": [],
+        "description": "The objective of integrating real data feeds into the system.",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "real data feeds are a pilot-phase goal."
+          }
+        ],
+        "confidence": 1.0
+      }
+    ],
+    "relations": [
+      {
+        "source_name": "Prototype",
+        "source_type": "concept",
+        "relation": "evaluated_on",
+        "target_name": "simulated data",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "Prototype runs on simulated data."
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "source_name": "Prototype",
+        "source_type": "concept",
+        "relation": "has_limitation",
+        "target_name": "live DISCOM integration",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "No live DISCOM integration is claimed"
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "source_name": "Pilot-phase goal",
+        "source_type": "concept",
+        "relation": "motivates",
+        "target_name": "real data feeds",
+        "target_type": "concept",
+        "evidence": [
+          {
+            "chunk_id": "p7_c0",
+            "page": 7,
+            "quote": "real data feeds are a pilot-phase goal."
+          }
+        ],
+        "confidence": 1.0
+      }
+    ]
+  }
+}

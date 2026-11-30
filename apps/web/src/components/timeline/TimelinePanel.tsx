@@ -2,7 +2,7 @@
 
 import React, { useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FileText, Upload } from "lucide-react";
+import { Activity, Clock, Download, FileText, Sparkles, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { API_BASE, api } from "@/lib/api";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -38,37 +38,42 @@ export function TimelinePanel({ workspaceId }: { workspaceId: string }) {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-[12px] border border-sage-support bg-ivory p-3.5">
-        <h3 className="font-serif text-sm font-medium text-forest-deep">
+    <div className="space-y-5">
+      {/* Export & Re-import Controls */}
+      <div className="rounded-[16px] border border-sage-support bg-cream p-6 shadow-card">
+        <h2 className="text-[24px] font-bold text-forest-deep">
           Export & Re-import Workspace
-        </h3>
-        <p className="mt-0.5 text-[11px] text-forest-muted">
-          Download portable research reports or a full re-importable project.json snapshot.
+        </h2>
+        <p className="mt-1 text-[16px] text-forest-muted">
+          Download portable research briefs in Markdown or PDF, or export a full re-importable{" "}
+          <code>project.json</code> snapshot.
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-3">
           <button
             type="button"
+            disabled={exportMut.isPending}
             onClick={() => exportMut.mutate("markdown")}
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-sage-support bg-sage-pale px-3 py-1.5 text-xs font-medium text-forest-deep hover:bg-sage-support"
+            className="inline-flex items-center gap-2 rounded-[10px] border border-sage-support bg-sage-pale px-4 py-2.5 text-[15px] font-bold text-forest-deep hover:bg-sage-support disabled:opacity-50"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-4 w-4" />
             <span>Export Markdown</span>
           </button>
           <button
             type="button"
+            disabled={exportMut.isPending}
             onClick={() => exportMut.mutate("pdf")}
-            className="inline-flex items-center gap-1.5 rounded-[8px] bg-forest-muted px-3 py-1.5 text-xs font-medium text-ivory hover:bg-forest-deep"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-forest-deep px-4 py-2.5 text-[15px] font-bold text-ivory shadow-sm hover:bg-forest-muted disabled:opacity-50"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-4 w-4" />
             <span>Export PDF</span>
           </button>
           <button
             type="button"
+            disabled={exportMut.isPending}
             onClick={() => exportMut.mutate("json")}
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-sage-support bg-ivory px-3 py-1.5 text-xs font-medium text-forest-deep hover:bg-sage-pale"
+            className="inline-flex items-center gap-2 rounded-[10px] border border-sage-support bg-ivory px-4 py-2.5 text-[15px] font-bold text-forest-deep hover:bg-sage-pale disabled:opacity-50"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-4 w-4" />
             <span>Export project.json</span>
           </button>
 
@@ -86,41 +91,74 @@ export function TimelinePanel({ workspaceId }: { workspaceId: string }) {
           />
           <button
             type="button"
+            disabled={importMut.isPending}
             onClick={() => importRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-sage-support bg-ivory px-3 py-1.5 text-xs font-medium text-forest-deep hover:bg-sage-pale"
+            className="inline-flex items-center gap-2 rounded-[10px] border border-forest-muted/50 bg-ivory px-4 py-2.5 text-[15px] font-bold text-forest-deep hover:bg-sage-pale disabled:opacity-50"
           >
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-4 w-4" />
             <span>Import project.json</span>
           </button>
         </div>
       </div>
 
-      <div className="rounded-[12px] border border-sage-support bg-ivory p-3.5">
-        <h3 className="font-serif text-sm font-medium text-forest-deep">
-          Research Provenance Timeline ({timeline.length})
-        </h3>
-        <div className="mt-2.5 max-h-[380px] space-y-2 overflow-y-auto">
-          {timeline.length === 0 ? (
-            <p className="text-xs text-forest-muted">No timeline events yet.</p>
-          ) : (
-            timeline.map((item, idx) => (
+      {/* Vertical Research Provenance Timeline */}
+      <div className="rounded-[16px] border border-sage-support bg-cream p-6 shadow-card">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[24px] font-bold text-forest-deep">
+              Research Provenance Timeline
+            </h2>
+            <p className="mt-0.5 text-[16px] text-forest-muted">
+              Connected history of source ingestions, agent runs, graph edits, and experiment milestones.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sage-support bg-sage-pale px-3.5 py-1 text-[14px] font-bold text-forest-deep">
+            <Activity className="h-4 w-4 text-forest-muted" />
+            {timeline.length} events
+          </span>
+        </div>
+
+        {timeline.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-sage-support bg-ivory p-10 text-center">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-[14px] border border-sage-support bg-sage-pale text-forest-muted">
+              <Sparkles className="h-7 w-7" />
+            </div>
+            <h3 className="text-[20px] font-bold text-forest-deep">No timeline events yet</h3>
+            <p className="mt-1.5 max-w-md text-[16px] leading-relaxed text-forest-deep/75">
+              Import a paper in Sources, ask a research question in Chat, or run an experiment to
+              record your first provenance milestone.
+            </p>
+          </div>
+        ) : (
+          <div className="relative ml-3 max-h-[520px] space-y-4 overflow-y-auto border-l-2 border-sage-support pl-6 pr-2">
+            {timeline.map((item, idx) => (
               <div
                 key={idx}
-                className="rounded-[8px] border border-sage-support/70 bg-sage-pale/30 px-3 py-2 text-xs"
+                className="relative rounded-[12px] border border-sage-support bg-ivory p-4 shadow-sm"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-forest-deep">{item.title}</span>
-                  <span className="rounded-full border border-sage-support bg-ivory px-2 py-0.5 text-[10px] text-forest-muted">
-                    {item.kind}
-                  </span>
+                <span className="absolute -left-[33px] top-5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-forest-muted bg-cream" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[18px] font-bold text-forest-deep">{item.title}</span>
+                  <div className="flex items-center gap-2">
+                    {item.ts && (
+                      <span className="inline-flex items-center gap-1 text-[14px] text-forest-muted">
+                        <Clock className="h-3.5 w-3.5" />
+                        {new Date(item.ts).toLocaleString()}
+                      </span>
+                    )}
+                    <span className="rounded-full border border-sage-support bg-sage-pale px-3 py-0.5 text-[14px] font-bold capitalize text-forest-deep">
+                      {item.kind}
+                    </span>
+                  </div>
                 </div>
-                <p className="mt-0.5 text-[11px] text-forest-deep/80">{item.detail}</p>
+                <p className="mt-1.5 text-[16px] leading-relaxed text-forest-deep/85">
+                  {item.detail}
+                </p>
               </div>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
 }
-

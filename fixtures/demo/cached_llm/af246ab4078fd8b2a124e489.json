@@ -1,0 +1,38 @@
+{
+  "prompt_hash": "af246ab4078fd8b2a124e489",
+  "schema": "ExtractionBatch",
+  "model": "openai/gpt-4o-mini",
+  "response": {
+    "entities": [
+      {
+        "name": "Dashboard concept",
+        "type": "concept",
+        "aliases": [],
+        "description": "A conceptual mockup for a dashboard that includes various elements such as evening load, afternoon load, shiftable load, and reward points.",
+        "evidence": [
+          {
+            "chunk_id": "p8_c0",
+            "page": 8,
+            "quote": "Dashboard concept"
+          }
+        ],
+        "confidence": 0.9
+      },
+      {
+        "name": "Planned screens",
+        "type": "concept",
+        "aliases": [],
+        "description": "Screens that are planned to be included in the dashboard, such as dashboard, schedule planner, rewards, and alerts.",
+        "evidence": [
+          {
+            "chunk_id": "p8_c0",
+            "page": 8,
+            "quote": "Planned screens: dashboard, schedule planner, rewards, alerts."
+          }
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "relations": []
+  }
+}
